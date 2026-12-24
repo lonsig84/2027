@@ -1849,7 +1849,7 @@
 
       const alreadyCheckedInToday = checkinData.lastCheckinDate === malaysiaToday;
       const checkinProgress = Math.max(0, Math.min(7, Number(checkinData.progress || 0)));
-      const checkinDisplayProgress = (checkinProgress === 0 && Number(checkinData.drawTickets || 0) > 0) ? 7 : checkinProgress;
+      const checkinDisplayProgress = (checkinProgress === 0 && Number(checkinData.drawTickets || 0) > 0) ? 5 : checkinProgress;
 
 
       const PET_OPTIONS = [
@@ -2855,7 +2855,7 @@
                   <div className="p-5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white flex items-start justify-between flex-shrink-0">
                     <div>
                       <h3 className="font-black text-xl">📅 每日签到</h3>
-                      <p className="text-[11px] font-bold text-white/85 mt-1">累计 7 天，获得 1 次宠物道具抽奖</p>
+                      <p className="text-[11px] font-bold text-white/85 mt-1">累计 5 天，获得 1 次宠物道具抽奖</p>
                     </div>
                     <button onClick={() => { setShowCheckin(false); setDrawResult(null); }} className="text-3xl leading-none font-bold active:scale-90">&times;</button>
                   </div>
@@ -2865,7 +2865,7 @@
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <p className="text-xs font-black text-slate-500">本轮签到进度</p>
-                          <p className="text-2xl font-black text-emerald-600 mt-0.5">{checkinDisplayProgress} / 7</p>
+                          <p className="text-2xl font-black text-emerald-600 mt-0.5">{checkinDisplayProgress} / 5</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs font-black text-slate-400">累计签到</p>
@@ -2873,8 +2873,8 @@
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-7 gap-1.5">
-                        {[1,2,3,4,5,6,7].map(day => (
+                      <div className="grid grid-cols-5 gap-2">
+                        {[1,2,3,4,5].map(day => (
                           <div key={day} className={`aspect-square rounded-xl flex flex-col items-center justify-center border text-[10px] font-black ${day <= checkinDisplayProgress ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-400'}`}>
                             <span className="text-sm">{day <= checkinDisplayProgress ? '✓' : day}</span>
                           </div>
@@ -2920,7 +2920,7 @@
 
                     <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3.5 text-left space-y-1.5">
                       <p className="text-xs font-black text-slate-700">💡 签到与抽签小说明</p>
-                      <p className="text-[11px] font-bold text-slate-500 leading-relaxed">1. <span className="text-slate-700">怎么获得：</span>每天可签到 1 次，累计满 <span className="text-emerald-600 font-black">7 天</span> 获得 1 次抽道具机会（不需要连续，漏签也不会清零）。</p>
+                      <p className="text-[11px] font-bold text-slate-500 leading-relaxed">1. <span className="text-slate-700">怎么获得：</span>每天可签到 1 次，累计满 <span className="text-emerald-600 font-black">5 天</span> 获得 1 次抽道具机会（不需要连续，漏签也不会清零）。</p>
                       <p className="text-[11px] font-bold text-slate-500 leading-relaxed">2. <span className="text-slate-700">可以累积：</span>获得的抽签机会<span className="text-amber-600 font-black">不会过期</span>，可以一直存着，随时想抽或攒多几次一起抽都可以。</p>
                       <p className="text-[11px] font-bold text-slate-500 leading-relaxed">3. <span className="text-slate-700">会抽到什么：</span>包含场景背景、脚下光圈、前景特效、宠物聊天能力道具、功能道具和性格卡，系统会优先让你抽到还没拥有的道具。</p>
                       <p className="text-[11px] font-bold text-slate-500 leading-relaxed">4. <span className="text-slate-700">怎么使用：</span>抽到的道具会自动放进右上角 <span className="text-indigo-600 font-black">🎒 我的背包</span>；场景、光圈、特效和宠物能力需在背包点击装备才生效。</p>
