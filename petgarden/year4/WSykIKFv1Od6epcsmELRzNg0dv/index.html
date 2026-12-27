@@ -162,20 +162,108 @@
     // ========================================================
     // 🚀 核心基建：全栈分离后的 API 通信引擎
     // ========================================================
-    // ⚠️ 请在这里填入你部署后获取到的 Google Apps Script Web App URL
-    const API_URL = "https://script.google.com/macros/s/AKfycbxpX31_mWCbdexaP6L2ZnmwazR2m_oHyL6Z6FYBV6IGbuXJ3DKF-5P2vZmhkgo4Cvqp/exec"; 
+    // ⚠️ 2027 四年级 Apps Script Web App URL（启用 MOE 门禁）
+    const API_URL = "https://script.google.com/macros/s/AKfycbxpX31_mWCbdexaP6L2ZnmwazR2m_oHyL6Z6FYBV6IGbuXJ3DKF-5P2vZmhkgo4Cvqp/exec";
 
-    // 统一的 fetchGAS 通信引擎，完美替代 google.script.run
+    // ✨ 兼容四年级原表 `英文全名\t中文名` 格式：界面只取中文名显示（API/Logs 仍保留原值匹配历史记录）
+    const displayStudentName = (raw) => {
+      const s = String(raw || '');
+      return s.includes('\t') ? s.split('\t').pop().trim() : s;
+    };
+
+    // ========================================================
+    // 🔐 MOE 登录门禁配置（1 级隔离 + 关闭标签页/浏览器失效 + 24h 硬过期）
+    // ========================================================
+    const MOE_TARGET = "WSykIKFv1Od6epcsmELRzNg0dv";
+    const MOE_GATE_URL = "https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbzZMRzuDvrpgw8zvC1WPoGihmYBo9Z8uDGhUv997H2W6CRKwNEIIikpmAUwElEZgdnzLw/exec";
+    const MOE_TOKEN_KEY = `petgarden_moe_token_${MOE_TARGET}`;
+    const isMoeGateConfigured = /^https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[^/]+\/)?s\/[^/]+\/exec$/i.test(MOE_GATE_URL);
+    const MOE_RAW_GATE_LINK = isMoeGateConfigured ? `${MOE_GATE_URL}?target=${encodeURIComponent(MOE_TARGET)}` : "";
+    const MOE_LOGIN_LINK = isMoeGateConfigured
+      ? `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(MOE_RAW_GATE_LINK)}`
+      : "";
+
+    let onMoeAuthRequiredHandler = null;
+    const setMoeAuthRequiredHandler = (fn) => { onMoeAuthRequiredHandler = fn; };
+
+    const parseMoeTokenPayload = (token) => {
+      try {
+        if (!token || typeof token !== 'string') return null;
+        const parts = token.split('.');
+        if (parts.length !== 2) return null;
+        let b64 = parts[0].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        const binary = atob(b64);
+        const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+        const jsonStr = new TextDecoder('utf-8').decode(bytes);
+        return JSON.parse(jsonStr);
+      } catch (err) {
+        return null;
+      }
+    };
+
+    const isClientMoeTokenUsable = (token) => {
+      const payload = parseMoeTokenPayload(token);
+      if (!payload) return false;
+      const nowSec = Math.floor(Date.now() / 1000);
+      return (
+        String(payload.t || '').trim() === MOE_TARGET &&
+        typeof payload.x === 'number' &&
+        payload.x > nowSec &&
+        typeof payload.e === 'string' &&
+        /^[^@\s]+@moe-dl\.edu\.my$/i.test(payload.e)
+      );
+    };
+
+    const extractAndStoreMoeToken = () => {
+      try {
+        const rawHash = window.location.hash || '';
+        if (rawHash.includes('moe_token=')) {
+          const hashParams = new URLSearchParams(rawHash.slice(1));
+          const incomingToken = hashParams.get('moe_token');
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          if (incomingToken && isClientMoeTokenUsable(incomingToken)) {
+            sessionStorage.setItem(MOE_TOKEN_KEY, incomingToken);
+            return incomingToken;
+          }
+        }
+        const saved = sessionStorage.getItem(MOE_TOKEN_KEY);
+        if (saved && isClientMoeTokenUsable(saved)) {
+          return saved;
+        }
+        sessionStorage.removeItem(MOE_TOKEN_KEY);
+        return null;
+      } catch (err) {
+        return null;
+      }
+    };
+
+    const clearStoredMoeToken = () => {
+      try { sessionStorage.removeItem(MOE_TOKEN_KEY); } catch (err) {}
+    };
+
+    // 统一的 fetchGAS 通信引擎，自动附带 MOE 通行证
     const fetchGAS = async (action, payload = {}) => {
+      const moeToken = (() => {
+        try { return sessionStorage.getItem(MOE_TOKEN_KEY) || ''; } catch (err) { return ''; }
+      })();
+      if (!moeToken || !isClientMoeTokenUsable(moeToken)) {
+        clearStoredMoeToken();
+        if (typeof onMoeAuthRequiredHandler === 'function') onMoeAuthRequiredHandler('EXPIRED');
+        throw new Error('MOE_AUTH_REQUIRED');
+      }
       try {
         const response = await fetch(API_URL, {
           method: 'POST',
-          // ⚠️ 核心技巧：使用 text/plain 绕过复杂的 CORS 预检
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          // 将 action 注入数据包，对应后端的 switch(action)
-          body: JSON.stringify({ action, ...payload }),
+          body: JSON.stringify({ action, moeToken, ...payload }),
         });
         const result = await response.json();
+        if (result && result.error === 'MOE_AUTH_REQUIRED') {
+          clearStoredMoeToken();
+          if (typeof onMoeAuthRequiredHandler === 'function') onMoeAuthRequiredHandler(result.reason || 'MOE_AUTH_REQUIRED');
+          throw new Error('MOE_AUTH_REQUIRED');
+        }
         if (result.error) throw new Error(result.error);
         return result;
       } catch (error) {
@@ -454,6 +542,7 @@
         setStudents(globalStudents.map(s => ({
           id: s.id,
           name: s.name,
+          altName: s.altName || '',
           exp: s.totalExp || 0,
           totalScore: s.totalScore || 0,
           group: null 
@@ -598,7 +687,7 @@
         }
 
         const names = students.filter(s => selectedStudentIds.includes(s.id)).map(s => s.name).join(', ');
-        setToastMsg(`已给【${names}】及所属小组同步下发：${rule.label} ${rule.points > 0 ? '+' : ''}${rule.points}分`);
+        setToastMsg(`已给 / Telah diberi kepada【${names}】：${rule.label} ${rule.points > 0 ? '+' : ''}${rule.points}`);
         setTimeout(() => { setToastMsg(""); setSelectedStudentIds([]); }, 2000);
       };
 
@@ -655,7 +744,7 @@
         const trimmedName = newGroupName.trim();
         if (!trimmedName) return;
         if (groupsList.includes(trimmedName)) {
-          alert("这个小组名字已经存在啦！");
+          alert("这个小组名字已经存在啦！/ Nama kumpulan ini sudah wujud!");
           return;
         }
 
@@ -675,7 +764,7 @@
 
       // 删除组
       const handleDeleteGroup = async (groupName) => {
-        if (!confirm(`确定要解散【${groupName}】吗？\n该组所有学生将自动退回到“未分配”状态。`)) return;
+        if (!confirm(`确定要解散【${groupName}】吗？\n该组所有学生将自动退回到“未分配”状态。\n\nPadam kumpulan [${groupName}]? Semua murid akan dikembalikan.`)) return;
 
         setStudents(prev => prev.map(s => s.group === groupName ? { ...s, group: null } : s));
         const updatedList = groupsList.filter(g => g !== groupName);
@@ -701,21 +790,21 @@
       return (
         <div className="relative w-screen h-screen flex flex-col bg-slate-100 overflow-hidden">
           {/* 顶部状态栏 */}
-          <div className="w-full bg-white shadow-sm p-4 flex justify-between items-center z-10">
+          <div className="w-full bg-white shadow-sm p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 z-10">
             <div>
-              <h2 className="text-xl font-black text-indigo-900"> 👩‍🏫 {subject || "科任"}课堂打分台 <span className="text-xs font-normal text-slate-400">({teacherName || "独立记账版"})</span></h2>
+              <h2 className="text-lg sm:text-xl font-black text-indigo-900"> 👩‍🏫 {subject || "科任"} · 课堂打分台 / Panel Markah <span className="text-xs font-normal text-slate-400">({teacherName || "Guru"})</span></h2>
               <p className="text-xs text-slate-500 font-bold">
-                模式：{isEditMode ? " ⚙️ 组员调配与自主建组" : " ⚡ 团队独立积分与分粮控制台"}
+                模式 / Mod：{isEditMode ? " ⚙️ 管理分组 / Urus Kumpulan" : " ⚡ 打分控制台 / Beri Markah"}
               </p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => { setIsEditMode(!isEditMode); setSelectedStudentIds([]); }}
-                className={`px-4 py-2 rounded-xl font-bold transition-all active:scale-95 text-sm ${isEditMode ? 'bg-emerald-500 text-white shadow-md' : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-100'}`}
+                className={`px-3.5 py-2 rounded-xl font-bold transition-all active:scale-95 text-xs sm:text-sm ${isEditMode ? 'bg-emerald-500 text-white shadow-md' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'}`}
               >
-                {isEditMode ? " ✅ 完成管理" : " ⚙️ 管理分组"}
+                {isEditMode ? " ✅ 完成 / Selesai" : " ⚙️ 分组 / Kumpulan"}
               </button>
-              <button onClick={onExit} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-bold active:scale-95">退出</button>
+              <button onClick={onExit} className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs sm:text-sm font-bold active:scale-95">退出 / Keluar</button>
             </div>
           </div>
           
@@ -745,7 +834,7 @@
                         <div className="flex items-center gap-2">
                           {isEditMode ? (
                             <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1 animate-[fadeIn_0.15s_ease-out]">
-                              <span className="text-[10px] font-black text-amber-800"> 🏆 独立分:</span>
+                              <span className="text-[10px] font-black text-amber-800"> 🏆 分数/Skor:</span>
                               <input
                                 type="number"
                                 value={getGroupScore(groupName)}
@@ -755,12 +844,12 @@
                             </div>
                           ) : (
                             <span className="bg-amber-100 text-amber-800 text-xs font-black px-2 py-1 rounded-full">
-                              🏆 组总分: {getGroupScore(groupName)} 分
+                              🏆 {getGroupScore(groupName)} 分/Mata
                             </span>
                           )}
 
                           {isEditMode && (
-                            <button onClick={() => handleDeleteGroup(groupName)} className="text-rose-500 hover:text-rose-700 text-xs font-black bg-rose-50 px-2 py-1 rounded-md transition-all active:scale-90"> 🗑️ 删组</button>
+                            <button onClick={() => handleDeleteGroup(groupName)} className="text-rose-500 hover:text-rose-700 text-xs font-black bg-rose-50 px-2 py-1 rounded-md transition-all active:scale-90"> 🗑️ 删/Padam</button>
                           )}
                         </div>
                       </div>
@@ -768,7 +857,7 @@
                       {/* 组内学生名单 */}
                       <div className="flex flex-wrap gap-2">
                         {groupStudents.length === 0 ? (
-                          <p className="text-xs text-slate-400 py-2 font-medium">暂无组员，请在管理模式添加</p>
+                          <p className="text-xs text-slate-400 py-2 font-medium">暂无组员 / Tiada ahli. Tambah dalam mod urus kumpulan.</p>
                         ) : (
                           groupStudents.map(student => {
                             const isSelected = selectedStudentIds.includes(student.id);
@@ -784,8 +873,8 @@
                                       : 'bg-white hover:border-indigo-300 text-slate-600 cursor-pointer active:scale-95'
                                 }`}
                               >
-                                <span> 👤 {student.name}</span>
-                                <span className={`text-[10px] px-1 rounded ${isSelected ? 'bg-indigo-600' : 'bg-slate-100 text-slate-400'}`}>{subjectScores[student.name] || 0}分</span>
+                                <span> 👤 {displayStudentName(student.name)}{student.altName ? ` (${student.altName})` : ''}</span>
+                                <span className={`text-[10px] px-1 rounded ${isSelected ? 'bg-indigo-600' : 'bg-slate-100 text-slate-400'}`}>{subjectScores[student.name] || 0}</span>
                                 
                                 {/* ★ 核心改造：独立读取学生的足迹历史走 fetchGAS */}
                                 <button
@@ -829,32 +918,32 @@
                 <div className="flex flex-col h-full relative">
                   {selectedStudentIds.length === 0 && (
                     <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex items-center justify-center text-center p-4">
-                      <p className="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg animate-pulse"> 👈 请先在左边点击勾选学生或小组</p>
+                      <p className="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg animate-pulse"> 👈 请先选学生或小组 / Pilih murid dahulu</p>
                     </div>
                   )}
                   <div className="flex gap-1 mb-3">
-                    <button onClick={() => setRuleFilter('all')} className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${ruleFilter === 'all' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-500'}`}>全部</button>
-                    <button onClick={() => setRuleFilter('add')} className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${ruleFilter === 'add' ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}> 🟢 加分</button>
-                    <button onClick={() => setRuleFilter('sub')} className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${ruleFilter === 'sub' ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-600'}`}> 🔴 扣分</button>
+                    <button onClick={() => setRuleFilter('all')} className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all ${ruleFilter === 'all' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-500'}`}>全部/Semua</button>
+                    <button onClick={() => setRuleFilter('add')} className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all ${ruleFilter === 'add' ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}> 🟢 加/+</button>
+                    <button onClick={() => setRuleFilter('sub')} className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all ${ruleFilter === 'sub' ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-600'}`}> 🔴 扣/-</button>
                   </div>
                   <input
                     type="text"
                     value={ruleSearch}
                     onChange={e => setRuleSearch(e.target.value)}
-                    placeholder="搜索规则..."
+                    placeholder="搜索规则 / Cari peraturan..."
                     className="w-full px-3 py-1.5 mb-2 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-indigo-500 bg-slate-50 shadow-inner"
                   />
                   <div className="grid grid-cols-1 gap-2 flex-1 overflow-y-auto">
-                    {RULES.filter(rule => (ruleFilter === 'all' || rule.type === ruleFilter) && (ruleSearch === '' || rule.label.includes(ruleSearch))).map(rule => (
+                    {RULES.filter(rule => (ruleFilter === 'all' || rule.type === ruleFilter) && (ruleSearch === '' || rule.label.toLowerCase().includes(ruleSearch.toLowerCase()))).map(rule => (
                       <button
                         key={rule.id} onClick={() => handleScore(rule)}
-                        className={`flex items-center justify-between p-3 rounded-2xl border-2 transition-all active:scale-95 ${rule.type === 'add' ? 'bg-emerald-50/50 border-emerald-100 text-emerald-800 hover:bg-emerald-100' : 'bg-rose-50/50 border-rose-100 text-rose-800 hover:bg-rose-100'}`}
+                        className={`flex items-center justify-between p-3 rounded-2xl border-2 transition-all active:scale-95 text-left ${rule.type === 'add' ? 'bg-emerald-50/50 border-emerald-100 text-emerald-800 hover:bg-emerald-100' : 'bg-rose-50/50 border-rose-100 text-rose-800 hover:bg-rose-100'}`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="text-2xl">{rule.icon}</span>
-                          <span className="font-bold text-sm">{rule.label}</span>
+                        <div className="flex items-center gap-2 pr-2">
+                          <span className="text-xl shrink-0">{rule.icon}</span>
+                          <span className="font-bold text-xs leading-snug">{rule.label}</span>
                         </div>
-                        <span className="font-black text-sm">{rule.points > 0 ? '+' : ''}{rule.points} 🍎 </span>
+                        <span className="font-black text-sm shrink-0">{rule.points > 0 ? '+' : ''}{rule.points} 🍎 </span>
                       </button>
                     ))}
                   </div>
@@ -866,26 +955,26 @@
                 <div className="flex flex-col h-full gap-4 overflow-hidden">
                   {/* 新建小组的输入区 */}
                   <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                    <h3 className="font-bold text-slate-700 mb-2 text-xs"> ✨ 自由编写并新建小组：</h3>
+                    <h3 className="font-bold text-slate-700 mb-2 text-xs"> ✨ 新建小组 / Tambah Kumpulan：</h3>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={newGroupName}
                         onChange={(e) => setNewGroupName(e.target.value)}
-                        placeholder="输入自定义组名..."
+                        placeholder="组名 / Nama kumpulan..."
                         className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-slate-200 font-bold focus:outline-none focus:border-indigo-500 shadow-inner"
                       />
                       <button
                         onClick={handleAddGroup}
                         className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all active:scale-95 shadow-md flex-shrink-0"
                       >
-                        ➕ 建组
+                        ➕ 建/Buat
                       </button>
                     </div>
                   </div>
                   {/* 选择目标组 */}
                   <div>
-                    <h3 className="font-bold text-slate-700 mb-2 text-xs">1. 选择目标小组：</h3>
+                    <h3 className="font-bold text-slate-700 mb-2 text-xs">1. 选择目标小组 / Pilih kumpulan：</h3>
                     <select
                       value={activeGroupForAssign}
                       onChange={(e) => setActiveGroupForAssign(e.target.value)}
@@ -897,18 +986,18 @@
 
                   {/* 待分配的学生池 */}
                   <div className="flex-1 flex flex-col overflow-hidden">
-                    <h3 className="font-bold text-slate-700 mb-2 text-xs">2. 点击学生塞进【{activeGroupForAssign}】：</h3>
+                    <h3 className="font-bold text-slate-700 mb-2 text-xs">2. 点击加入 / Klik masuk【{activeGroupForAssign}】：</h3>
                     <div className="flex-1 border-2 border-dashed border-slate-200 rounded-2xl p-2 overflow-y-auto bg-slate-50 flex flex-col gap-1.5">
                       {students.filter(s => s.group === null).length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-8 font-medium">所有学生都已分配完毕 🎉 </p>
+                        <p className="text-xs text-slate-400 text-center py-8 font-medium">所有学生已分配 / Semua murid sudah ada kumpulan 🎉 </p>
                       ) : (
                         students.filter(s => s.group === null).map(student => (
                           <button
                             key={student.id} onClick={() => assignToGroup(student.id)}
                             className="w-full p-2 bg-white hover:bg-indigo-50 hover:border-indigo-300 border border-slate-200 rounded-xl font-bold text-xs text-slate-600 text-left flex justify-between items-center transition-all active:scale-98"
                           >
-                            <span> 👤 {student.name}</span>
-                            <span className="text-indigo-500 font-black">+ 塞入</span>
+                            <span> 👤 {displayStudentName(student.name)}{student.altName ? ` (${student.altName})` : ''}</span>
+                            <span className="text-indigo-500 font-black">+ 加入/Masuk</span>
                           </button>
                         ))
                       )}
@@ -924,14 +1013,14 @@
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
               <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden">
                 <div className="p-4 bg-gradient-to-r from-indigo-100 to-blue-100 flex justify-between items-center border-b border-indigo-200">
-                  <h3 className="font-bold text-indigo-900 text-base"> 📋 {viewingStudent} · {subject}</h3>
+                  <h3 className="font-bold text-indigo-900 text-base"> 📋 {displayStudentName(viewingStudent)} · {subject}</h3>
                   <button onClick={() => { setViewingStudent(null); setStudentLogs([]); }} className="text-indigo-700 text-2xl font-bold">&times;</button>
                 </div>
                 <div className="p-4 bg-slate-50 flex flex-col gap-2 max-h-96 overflow-y-auto">
                   {logsLoading ? (
-                    <div className="text-center py-8 text-slate-400">读取中...</div>
+                    <div className="text-center py-8 text-slate-400">读取中 / Memuatkan...</div>
                   ) : studentLogs.length === 0 ? (
-                    <div className="text-center py-8 text-slate-400">还没有记录哦～</div>
+                    <div className="text-center py-8 text-slate-400">还没有记录 / Tiada rekod lagi</div>
                   ) : (
                     studentLogs.map((log, i) => (
                       <div key={i} className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
@@ -947,7 +1036,7 @@
                   )}
                 </div>
                 <div className="p-3 bg-indigo-50 text-center text-xs font-bold text-indigo-700 border-t border-indigo-100">
-                  共 {studentLogs.length} 条记录 · 本科累计 {subjectScores[viewingStudent] || 0} 分
+                  共 {studentLogs.length} 条记录 / rekod · 本科累计 / Jumlah: {subjectScores[viewingStudent] || 0}
                 </div>
               </div>
             </div>
@@ -1008,7 +1097,7 @@
         const name = singleName.trim();
         if (!name) return;
         if (globalStudents.some(s => s.name === name)) {
-          alert(`班级里已经有【${name}】啦！`); return;
+          alert(`班级里已经有【${name}】啦！/ [${name}] sudah ada dalam senarai!`); return;
         }
 
         const tempId = 's_' + Date.now(); 
@@ -1020,7 +1109,7 @@
 
         setGlobalStudents(prev => [...prev, newKid]);
         setSingleName('');
-        showToast(`成功添加学生：${name}`);
+        showToast(`成功添加 / Berjaya tambah：${name}`);
 
         try {
           const realId = await fetchGAS('addStudent', { name, pin: "123456" });
@@ -1044,7 +1133,7 @@
         
         setGlobalStudents([...globalStudents, ...newStudents]);
         setBulkInput("");
-        showToast(` 🚀  成功批量导入 ${newStudents.length} 位同学！`);
+        showToast(` 🚀 批量导入 / Berjaya import：${newStudents.length} 位/murid`);
         
         const tempIds = newStudents.map(k => k.id);
         try {
@@ -1060,9 +1149,9 @@
       };
 
       const handleDeleteStudent = async (student) => {
-        if (!confirm(` ⚠️  确定要删除【${student.name}】吗？`)) return;
+        if (!confirm(` ⚠️ 确定要删除【${student.name}】吗？/ Padam [${student.name}]?`)) return;
         setGlobalStudents(globalStudents.filter(s => s.id !== student.id)); 
-        showToast(`已删除学生：${student.name}`);
+        showToast(`已删除 / Dipadam：${student.name}`);
         
         try {
           await fetchGAS('deleteStudent', { username: student.id });
@@ -1074,7 +1163,7 @@
       const handleToggleMyth = async (id) => {
         const newValue = !globalStudents.find(s => s.id === id)?.mythUnlocked;
         setGlobalStudents(prev => prev.map(s => s.id === id ? { ...s, mythUnlocked: !s.mythUnlocked } : s));
-        showToast(" 🌟  成功更新该同学的山海神兽领养特权！");
+        showToast(" 🌟 已更新神兽特权 / Kuasa Haiwan Mitos dikemas kini!");
         
         try {
           await fetchGAS('updateMythUnlocked', { username: id, value: newValue });
@@ -1096,7 +1185,7 @@
         setGlobalProducts(prev => [...prev, newItem]);
         setNewItemName("");
         setNewItemStock(10);
-        showToast(` 🛍️  成功上架奖品：${newItemName}`);
+        showToast(` 🛍️ 已上架 / Berjaya tambah hadiah：${newItemName}`);
 
         try {
           await fetchGAS('addProduct', { id: newItem.id, name: newItem.name, cost: newItem.cost, icon: newItem.icon, stock: newItem.stock });
@@ -1121,7 +1210,7 @@
         setNewRuleType('add');    
         setNewRulePoints(2);      
         setNewRuleIcon(' 📝 ');     
-        showToast(` 📜  成功颁布全班新规：${newRuleLabel}`);
+        showToast(` 📜 已新增规则 / Peraturan ditambah：${newRuleLabel}`);
 
         try {
           await fetchGAS('addRule', { id: newRule.id, type: newRule.type, label: newRule.label, points: newRule.points, icon: newRule.icon });
@@ -1133,16 +1222,16 @@
       const handleAddTeacher = async () => {
         const name = newTeacherName.trim();
         const pin = newTeacherPin.trim();
-        if (!name || !pin) { alert("老师姓名和密码都必须填写哦！"); return; }
-        if (!/^[A-Za-z0-9]{4,12}$/.test(pin)) { alert("密码必须是4至12位英文字母或数字！"); return; }
+        if (!name || !pin) { alert("老师姓名和密码都必须填写！/ Nama guru & kata laluan wajib diisi!"); return; }
+        if (!/^[A-Za-z0-9]{4,12}$/.test(pin)) { alert("密码必须是4至12位英文字母或数字！/ Kata laluan mesti 4–12 huruf atau nombor!"); return; }
         if (teachersList.some(t => t.name === name && t.subject === newTeacherSubject)) {
-          alert(`【${newTeacherSubject}】已经授权过【${name}】了！`); return;
+          alert(`【${newTeacherSubject}】已经授权过【${name}】了！/ Sudah wujud!`); return;
         }
 
         const newTeacher = { id: 't_' + Date.now(), name, subject: newTeacherSubject, pin };
         setTeachersList([...teachersList, newTeacher]);
         setNewTeacherName(""); setNewTeacherPin("");
-        showToast(` 👩‍🏫  成功授权：${newTeacherSubject} · ${name}`);
+        showToast(` 👩‍🏫 已授权 / Berjaya daftar：${newTeacherSubject} · ${name}`);
         
         try {
           await fetchGAS('addTeacher', { id: newTeacher.id, name, subject: newTeacherSubject, pin });
@@ -1175,21 +1264,21 @@
           {/* 👑  顶部超级控制顶栏 */}
           <div className="bg-gradient-to-r from-indigo-900 to-slate-950 p-4 shadow-md flex flex-col sm:flex-row justify-between items-center text-white gap-4 z-10">
             <div>
-              <h2 className="text-xl font-black tracking-wide flex items-center gap-2"> 👑  班主任超级后台</h2>
+              <h2 className="text-xl font-black tracking-wide flex items-center gap-2"> 👑 班主任后台 / Panel Admin</h2>
               <p className="text-xs text-indigo-300 font-bold">
-                当前板块：{activeTab === 'students' ? "花名册与神兽权限" : activeTab === 'grow_config' ? "宠物成长数值局" : activeTab === 'shop' ? "兑换商店进货商" : activeTab === 'rules' ? "全班金科玉律" : "系统设置"}
+                {activeTab === 'students' ? "学生名单 / Senarai Murid" : activeTab === 'grow_config' ? "成长设置 / Tahap Haiwan" : activeTab === 'shop' ? "兑换商店 / Kedai Hadiah" : activeTab === 'rules' ? "加扣分规则 / Peraturan" : "教师与设置 / Guru & Tetapan"}
               </p>
             </div>
             {/* 🛠️  顶部分流导航 */}
             <div className="bg-white/10 p-1 rounded-2xl flex gap-1 border border-white/10 overflow-x-auto max-w-full">
-              <button onClick={() => setActiveTab("students")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'students' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 👤  学生大总管</button>
-              <button onClick={() => setActiveTab("grow_config")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'grow_config' ? 'bg-amber-500 text-white shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 📈  宠物成长局</button>
-              <button onClick={() => setActiveTab("shop")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'shop' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 🛍️  商店进货商</button>
-              <button onClick={() => setActiveTab("rules")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'rules' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 📜  班级金科玉律</button>
-              <button onClick={() => setActiveTab("teachers")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'teachers' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> ⚙️  系统设置</button>
+              <button onClick={() => setActiveTab("students")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'students' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 👤 学生 / Murid</button>
+              <button onClick={() => setActiveTab("grow_config")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'grow_config' ? 'bg-amber-500 text-white shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 📈 成长 / Tahap</button>
+              <button onClick={() => setActiveTab("shop")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'shop' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 🛍️ 商店 / Kedai</button>
+              <button onClick={() => setActiveTab("rules")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'rules' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> 📜 规则 / Peraturan</button>
+              <button onClick={() => setActiveTab("teachers")} className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex-shrink-0 ${activeTab === 'teachers' ? 'bg-white text-indigo-950 shadow-md scale-105' : 'text-slate-300 hover:text-white'}`}> ⚙️ 设置 / Tetapan</button>
             </div>
             <div className="flex gap-2">
-              <button onClick={onExit} className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-sm active:scale-95">退出</button>
+              <button onClick={onExit} className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-sm active:scale-95">退出 / Keluar</button>
             </div>
           </div>
 
@@ -1198,23 +1287,23 @@
             <div className="flex-1 max-w-6xl w-full mx-auto p-4 flex flex-col md:flex-row gap-6 overflow-y-auto animate-[fadeIn_0.15s_ease-out]">
               <div className="w-full md:w-[400px] flex flex-col gap-4 pr-1">
                 <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
-                  <h3 className="font-black text-slate-700 text-sm mb-3 flex items-center gap-1"> 👤  单个学生新增</h3>
+                  <h3 className="font-black text-slate-700 text-sm mb-3 flex items-center gap-1"> 👤 新增单个学生 / Tambah Murid</h3>
                   <div className="flex gap-2">
-                    <input type="text" value={singleName} onChange={(e) => setSingleName(e.target.value)} placeholder="输入学生姓名..." className="flex-1 px-4 py-2 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:border-indigo-500 shadow-inner" />
-                    <button onClick={handleAddSingle} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-all active:scale-95 flex-shrink-0 shadow-sm">添加</button>
+                    <input type="text" value={singleName} onChange={(e) => setSingleName(e.target.value)} placeholder="姓名 / Nama murid..." className="flex-1 px-4 py-2 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:border-indigo-500 shadow-inner" />
+                    <button onClick={handleAddSingle} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-all active:scale-95 flex-shrink-0 shadow-sm">添加 / Tambah</button>
                   </div>
                 </div>
                 <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col min-h-[150px] md:min-h-[250px]">
-                  <h3 className="font-black text-slate-700 text-sm mb-1 flex items-center gap-1"> 🚀  一键输入全班学生名字</h3>
-                  <p className="text-[10px] text-slate-400 font-bold mb-3">支持从 Excel 复制整列名字直接粘贴。</p>
-                  <textarea value={bulkInput} onChange={(e) => setBulkInput(e.target.value)} placeholder="张小明&#10;李小华&#10;陈大雷" className="w-full flex-1 p-3 rounded-2xl border border-slate-200 font-bold text-sm focus:outline-none focus:border-indigo-500 shadow-inner resize-none bg-slate-50 text-slate-600 font-mono" />
-                  <button onClick={handleAddBulk} className="w-full mt-3 bg-gradient-to-r from-indigo-600 to-indigo-800 hover:from-indigo-700 hover:to-indigo-900 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98]"> ✨  导入上方全班学生</button>
+                  <h3 className="font-black text-slate-700 text-sm mb-1 flex items-center gap-1"> 🚀 批量导入 / Import Pukal</h3>
+                  <p className="text-[10px] text-slate-400 font-bold mb-3">支持从 Excel 复制整列粘贴 / Boleh tampal terus dari Excel.</p>
+                  <textarea value={bulkInput} onChange={(e) => setBulkInput(e.target.value)} placeholder="颜星妮&#10;陈勇翰&#10;ARIANNA" className="w-full flex-1 p-3 rounded-2xl border border-slate-200 font-bold text-sm focus:outline-none focus:border-indigo-500 shadow-inner resize-none bg-slate-50 text-slate-600 font-mono" />
+                  <button onClick={handleAddBulk} className="w-full mt-3 bg-gradient-to-r from-indigo-600 to-indigo-800 hover:from-indigo-700 hover:to-indigo-900 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98]"> ✨ 导入全班 / Import Semua</button>
                 </div>
               </div>
               <div className="flex-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-5 flex flex-col overflow-y-auto">
                 <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
-                  <h3 className="font-black text-slate-800 text-base"> 📋  全局花名册管理中心</h3>
-                  <span className="bg-indigo-50 text-indigo-700 font-black px-3 py-1 rounded-full text-xs">总人数: {globalStudents.length} 人</span>
+                  <h3 className="font-black text-slate-800 text-base"> 📋 花名册 / Senarai Murid</h3>
+                  <span className="bg-indigo-50 text-indigo-700 font-black px-3 py-1 rounded-full text-xs">总人数 / Jumlah: {globalStudents.length}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pr-1 pb-6">
                   {globalStudents.map((student, index) => (
@@ -1222,16 +1311,19 @@
                       <div className="flex justify-between items-center w-full">
                         <div className="flex items-center gap-2 overflow-hidden">
                           <span className="text-[11px] font-black text-slate-300 font-mono">{String(index + 1).padStart(2, '0')}</span>
-                          <span className="font-black text-slate-700 text-sm truncate">{student.name}</span>
+                          <div className="min-w-0">
+                            <div className="font-black text-slate-700 text-sm truncate">{displayStudentName(student.name)}</div>
+                            {student.altName && <div className="text-[10px] font-bold text-slate-400 truncate">{student.altName}</div>}
+                          </div>
                         </div>
-                        <button onClick={() => handleDeleteStudent(student)} className="text-slate-400 hover:text-rose-600 font-bold text-xs p-1 hover:bg-rose-50 rounded-md transition-all active:scale-90"> 🗑️  删除</button>
+                        <button onClick={() => handleDeleteStudent(student)} className="text-slate-400 hover:text-rose-600 font-bold text-xs p-1 hover:bg-rose-50 rounded-md transition-all active:scale-90 shrink-0"> 🗑️ </button>
                       </div>
                       
                       {/* 待发奖品核销 */}
                       {student.hasOrder && student.redeemedItems && student.redeemedItems.length > 0 && (
                         <div className="mt-1 p-2 bg-amber-50 rounded-xl border border-amber-200 shadow-inner">
                           <p className="text-[11px] font-black text-amber-600 mb-1.5 flex items-center gap-1">
-                            🎁  收到 {student.redeemedItems.length} 项待发奖品：
+                            🎁 待发奖品 / Hadiah ({student.redeemedItems.length}):
                           </p>
                           <div className="flex flex-col gap-1.5">
                             {student.redeemedItems.map(gift => (
@@ -1251,7 +1343,7 @@
                                   }}
                                   className="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-md text-[10px] font-black shadow-sm active:scale-95 transition-all flex-shrink-0"
                                 >
-                                  当场发放
+                                  发放 / Serah
                                 </button>
                               </div>
                             ))}
@@ -1263,7 +1355,7 @@
                         onClick={() => handleToggleMyth(student.id)}
                         className={`w-full py-1.5 rounded-xl text-[10px] font-black transition-all border ${student.mythUnlocked ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-500 border-slate-200 hover:border-indigo-500 hover:text-indigo-600'}`}
                       >
-                        {student.mythUnlocked ? " 🐲  已授权解封山海神兽" : " 🔒  山海神兽处于锁闭期"}
+                        {student.mythUnlocked ? " 🐲 神兽已解锁 / Mitos Dibuka" : " 🔒 神兽锁定 / Mitos Dikunci"}
                       </button>
                     </div>
                   ))}
@@ -1276,14 +1368,14 @@
           {activeTab === 'grow_config' && (
             <div className="flex-1 max-w-5xl w-full mx-auto p-4 flex flex-col gap-4 overflow-y-auto pr-1 pb-10 animate-[fadeIn_0.15s_ease-out]">
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2 flex items-center gap-2"> 📊  1. 等级递进经验大盘（级差总控制）</h3>
-                <p className="text-xs text-slate-400 font-bold mt-2 mb-4">修改各等级所需的累计经验分。当前完美卡在您给出的等差模型上，Lv.8代表毕业线。</p>
+                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2 flex items-center gap-2"> 📊 1. 等级经验值 / Mata EXP Tahap</h3>
+                <p className="text-xs text-slate-400 font-bold mt-2 mb-4">修改各等级所需累计经验，Lv.8 为毕业线。/ Ubah jumlah EXP setiap tahap (Lv.8 = tamat).</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
                   {levelThresholds.slice(2).map((threshold, idx) => {
                     const actualLevel = idx + 2;
                     return (
                       <div key={actualLevel} className="bg-slate-50 p-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-1">
-                        <label className="text-[10px] font-black text-slate-400">解锁 Lv.{actualLevel}</label>
+                        <label className="text-[10px] font-black text-slate-400">Lv.{actualLevel}</label>
                         <input
                           type="number"
                           value={threshold}
@@ -1298,14 +1390,14 @@
               
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-4">
                 <div>
-                  <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2 flex items-center gap-2"> 🏷️  2. 全景等级荣誉称号定制面板</h3>
-                  <p className="text-xs text-slate-400 font-bold mt-2">在这里任意自定义修改学生在各个成长阶段显示的荣誉头衔。</p>
+                  <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2 flex items-center gap-2"> 🏷️ 2. 等级称号 / Gelaran Tahap</h3>
+                  <p className="text-xs text-slate-400 font-bold mt-2">自定义各成长阶段显示的头衔。/ Ubah gelaran bagi setiap tahap haiwan.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {levelTitles.map((title, levelIdx) => (
                     <div key={levelIdx} className="bg-slate-50 p-3 rounded-2xl border border-slate-100 flex items-center gap-3 shadow-sm">
-                      <span className="text-[10px] font-black text-indigo-700 bg-indigo-50/60 border border-indigo-100 px-2 py-1 rounded-xl min-w-[65px] text-center font-mono">
-                        {levelIdx === 0 ? "新蛋期" : `Lv.${levelIdx} 称号`}
+                      <span className="text-[10px] font-black text-indigo-700 bg-indigo-50/60 border border-indigo-100 px-2 py-1 rounded-xl min-w-[72px] text-center font-mono">
+                        {levelIdx === 0 ? "Telur/蛋" : `Lv.${levelIdx}`}
                       </span>
                       <input
                         type="text"
@@ -1323,14 +1415,14 @@
                   onClick={async () => {
                     try {
                       await fetchGAS('saveLevelConfig', { thresholds: levelThresholds, titles: levelTitles });
-                      showToast(' ✅  成长配置已存入云端！');
+                      showToast(' ✅ 已保存至云端 / Tetapan berjaya disimpan!');
                     } catch (err) {
                       console.error('保存失败:', err);
                     }
                   }}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md active:scale-95"
                 >
-                  💾  存入云端表格
+                  💾 保存 / Simpan
                 </button>
               </div>
             </div>
@@ -1340,32 +1432,32 @@
           {activeTab === 'shop' && (
             <div className="flex-1 max-w-5xl w-full mx-auto p-4 flex flex-col md:flex-row gap-6 overflow-y-auto animate-[fadeIn_0.15s_ease-out]">
               <div className="w-full md:w-[340px] bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col gap-4 h-fit">
-                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2"> 🛍️  上架定制新特权</h3>
+                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2"> 🛍️ 上架新奖品 / Tambah Hadiah</h3>
                 <div className="flex gap-2">
                   <div className="w-16 flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">图标</label>
-                    <select value={newItemIcon} onChange={(e) => setNewItemIcon(e.target.value)} className="w-full p-2 text-center border rounded-xl bg-slate-50 font-black text-sm shadow-inner"><option value=" 🎫 "> 🎫  券</option><option value=" 📸 "> 📸  影</option><option value=" 🎁 "> 🎁  盒</option><option value=" 👑 "> 👑  权</option></select>
+                    <label className="text-[10px] font-bold text-slate-400">图标/Ikon</label>
+                    <select value={newItemIcon} onChange={(e) => setNewItemIcon(e.target.value)} className="w-full p-2 text-center border rounded-xl bg-slate-50 font-black text-sm shadow-inner"><option value=" 🎫 "> 🎫 </option><option value=" 📸 "> 📸 </option><option value=" 🎁 "> 🎁 </option><option value=" 👑 "> 👑 </option></select>
                   </div>
                   <div className="flex-1 flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400">商品特权名称</label>
-                    <input type="text" value={newItemName} onChange={(e) => setNewItemName(e.target.value)} placeholder="优先换座位券..." className="w-full px-3 py-1.5 border rounded-xl text-xs font-bold bg-slate-50 focus:outline-none shadow-inner" />
+                    <label className="text-[10px] font-bold text-slate-400">奖品名称 / Nama Hadiah</label>
+                    <input type="text" value={newItemName} onChange={(e) => setNewItemName(e.target.value)} placeholder="如: 换座位券 / Tiket..." className="w-full px-3 py-1.5 border rounded-xl text-xs font-bold bg-slate-50 focus:outline-none shadow-inner" />
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-400">所需毕业徽章数量 ( 🏅 )</label><div className="flex flex-col gap-1"><input type="number" min="1" value={newItemCost} onChange={(e) => setNewItemCost(e.target.value)} className="w-full px-3 py-1.5 border rounded-xl text-xs font-black bg-slate-50 shadow-inner text-amber-600" />
-                  <label className="text-[10px] font-bold text-slate-400">库存数量</label><input type="number" min="1" value={newItemStock} onChange={(e) => setNewItemStock(e.target.value)} className="w-full px-3 py-1.5 border rounded-xl text-xs font-black bg-slate-50 shadow-inner text-emerald-600" />
+                  <label className="text-[10px] font-bold text-slate-400">所需徽章 / Lencana ( 🏅 )</label><div className="flex flex-col gap-1"><input type="number" min="1" value={newItemCost} onChange={(e) => setNewItemCost(e.target.value)} className="w-full px-3 py-1.5 border rounded-xl text-xs font-black bg-slate-50 shadow-inner text-amber-600" />
+                  <label className="text-[10px] font-bold text-slate-400">库存 / Stok</label><input type="number" min="1" value={newItemStock} onChange={(e) => setNewItemStock(e.target.value)} className="w-full px-3 py-1.5 border rounded-xl text-xs font-black bg-slate-50 shadow-inner text-emerald-600" />
                   </div>
                 </div>
-                <button onClick={handleAddItem} className="w-full bg-pink-500 hover:bg-pink-600 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] mt-2"> 🚀  批准上架发售</button>
+                <button onClick={handleAddItem} className="w-full bg-pink-500 hover:bg-pink-600 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] mt-2"> 🚀 上架发售 / Terbitkan</button>
               </div>
               <div className="flex-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-5 flex flex-col overflow-y-auto">
-                <h3 className="font-black text-slate-800 text-base mb-3 pb-2 border-b border-slate-100"> 🏪  学生端《兑换小屋》实货监控</h3>
+                <h3 className="font-black text-slate-800 text-base mb-3 pb-2 border-b border-slate-100"> 🏪 兑换小屋库存 / Senarai Hadiah</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
                   {globalProducts.map(item => (
                     <div key={item.id} className="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
                       <div className="flex items-center gap-3">
                         <span className="text-3xl bg-white p-2 rounded-xl border shadow-inner">{item.icon}</span>
-                        <div><p className="font-black text-slate-700 text-sm">{item.name}</p><p className="text-xs font-bold text-pink-500 mt-0.5">售价: {item.cost}  🏅  徽章</p><p className="text-xs font-bold text-emerald-600 mt-0.5">库存: {item.stock} 件</p></div>
+                        <div><p className="font-black text-slate-700 text-sm">{item.name}</p><p className="text-xs font-bold text-pink-500 mt-0.5">售价/Kos: {item.cost} 🏅</p><p className="text-xs font-bold text-emerald-600 mt-0.5">库存/Stok: {item.stock}</p></div>
                       </div>
                       <button onClick={async () => {
                         setGlobalProducts(prev => prev.filter(p => p.id !== item.id));
@@ -1374,7 +1466,7 @@
                         } catch (err) {
                           console.error('商品删除失败:', err);
                         }
-                      }} className="text-xs text-rose-500 bg-rose-50 px-2 py-1 rounded border border-rose-100">下架</button>
+                      }} className="text-xs text-rose-500 bg-rose-50 px-2 py-1 rounded border border-rose-100">下架 / Padam</button>
                     </div>
                   ))}
                 </div>
@@ -1386,32 +1478,32 @@
           {activeTab === 'rules' && (
             <div className="flex-1 max-w-5xl w-full mx-auto p-4 flex flex-col md:flex-row gap-6 overflow-y-auto animate-[fadeIn_0.15s_ease-out]">
               <div className="w-full md:w-[340px] bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col gap-4 h-fit">
-                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2"> 📜  颁布全班通用新规</h3>
+                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2"> 📜 新增规则 / Tambah Peraturan</h3>
                 <div className="flex gap-2">
-                  <div className="w-20 flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400">奖惩方向</label>
-                    <select value={newRuleType} onChange={(e) => setNewRuleType(e.target.value)} className="w-full p-2 text-center border rounded-xl bg-slate-50 font-black text-xs shadow-inner"><option value="add"> 🟢  加分</option><option value="sub"> 🔴  扣分</option></select>
+                  <div className="w-24 flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-400">类型 / Jenis</label>
+                    <select value={newRuleType} onChange={(e) => setNewRuleType(e.target.value)} className="w-full p-2 text-center border rounded-xl bg-slate-50 font-black text-xs shadow-inner"><option value="add"> 🟢 加 / +</option><option value="sub"> 🔴 扣 / -</option></select>
                   </div>
                   <div className="flex-1 flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400">校规事由条目</label>
-                    <input type="text" value={newRuleLabel} onChange={(e) => setNewRuleLabel(e.target.value)} placeholder="如: 代表班级出赛..." className="w-full px-3 py-1.5 border rounded-xl text-xs font-bold bg-slate-50 focus:outline-none" />
+                    <label className="text-[10px] font-bold text-slate-400">规则内容 / Perkara</label>
+                    <input type="text" value={newRuleLabel} onChange={(e) => setNewRuleLabel(e.target.value)} placeholder="中文 / Bahasa Melayu..." className="w-full px-3 py-1.5 border rounded-xl text-xs font-bold bg-slate-50 focus:outline-none" />
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <div className="w-16 flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400">图标</label>
+                    <label className="text-[10px] font-bold text-slate-400">图标/Ikon</label>
                     <select value={newRuleIcon} onChange={(e) => setNewRuleIcon(e.target.value)} className="w-full p-1.5 text-center border rounded-xl bg-slate-50 font-bold text-sm"><option value=" 📝 "> 📝 </option><option value=" 🙋 "> 🙋 </option><option value=" 🤝 "> 🤝 </option><option value=" 🏆 "> 🏆 </option></select>
                   </div>
                   <div className="flex-1 flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400">分值比重 ( 🍎  口粮)</label>
+                    <label className="text-[10px] font-bold text-slate-400">分值 / Mata ( 🍎 )</label>
                     <input type="number" min="1" max="10" value={newRulePoints} onChange={(e) => setNewRulePoints(e.target.value)} className="w-full px-3 py-1.5 border rounded-xl text-xs font-black bg-slate-50 text-indigo-600 shadow-inner" />
                   </div>
                 </div>
-                <button onClick={handleAddRule} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] mt-2"> 📜  全班发布实施</button>
+                <button onClick={handleAddRule} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] mt-2"> 📜 发布 / Terbitkan</button>
               </div>
               
               <div className="flex-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-5 flex flex-col overflow-y-auto">
-                <h3 className="font-black text-slate-800 text-base mb-3 pb-2 border-b border-slate-100"> 📋  所有科任老师打分台通用规则库</h3>
+                <h3 className="font-black text-slate-800 text-base mb-3 pb-2 border-b border-slate-100"> 📋 通用规则库 / Senarai Peraturan</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
                   {globalRules.map(rule => (
                     <div key={rule.id} className={`p-3 rounded-2xl border flex justify-between items-center shadow-sm transition-all ${rule.type === 'add' ? 'bg-emerald-50/40 border-emerald-100 text-emerald-950' : 'bg-rose-50/40 border-rose-100 text-rose-950'}`}>
@@ -1422,8 +1514,8 @@
                               const newType = e.target.value;
                               setEditingRule({...editingRule, type: newType, points: newType === 'add' ? Math.abs(editingRule.points) : -Math.abs(editingRule.points)});
                             }} className="p-1.5 border rounded-xl bg-white text-xs font-black">
-                              <option value="add"> 🟢  加分</option>
-                              <option value="sub"> 🔴  扣分</option>
+                              <option value="add"> 🟢 +</option>
+                              <option value="sub"> 🔴 -</option>
                             </select>
                             <select value={editingRule.icon} onChange={e => setEditingRule({...editingRule, icon: e.target.value})} className="p-1.5 border rounded-xl bg-white text-sm">
                               <option value=" 📝 "> 📝 </option>
@@ -1434,38 +1526,38 @@
                             <input type="text" value={editingRule.label} onChange={e => setEditingRule({...editingRule, label: e.target.value})} className="flex-1 px-2 py-1.5 border rounded-xl text-xs font-bold bg-white focus:outline-none"/>
                           </div>
                           <div className="flex gap-2 items-center">
-                            <span className="text-xs font-bold text-slate-500">分值：</span>
+                            <span className="text-xs font-bold text-slate-500">分/Mata：</span>
                             <input type="number" min="1" value={Math.abs(editingRule.points)} onChange={e => {
                               const val = Math.abs(Number(e.target.value)) || 1;
                               setEditingRule({...editingRule, points: editingRule.type === 'add' ? val : -val});
                             }} className="w-20 px-2 py-1.5 border border-slate-300 rounded-xl text-xs font-black bg-white focus:outline-none text-center text-slate-700 shadow-inner"/>
                             <div className="flex gap-2 ml-auto">
-                              <button onClick={() => setEditingRule(null)} className="px-3 py-1 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold">取消</button>
+                              <button onClick={() => setEditingRule(null)} className="px-3 py-1 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold">取消/Batal</button>
                               <button onClick={async () => {
                                 const updated = {...editingRule, points: editingRule.type === 'add' ? Math.abs(editingRule.points) : -Math.abs(editingRule.points)};
                                 setGlobalRules(globalRules.map(r => r.id === updated.id ? updated : r));
                                 setEditingRule(null);
                                 try {
                                   await fetchGAS('updateRule', { id: updated.id, type: updated.type, label: updated.label, points: updated.points, icon: updated.icon });
-                                  showToast(' ✅  规则已更新！');
+                                  showToast(' ✅ 规则已更新 / Peraturan dikemas kini!');
                                 } catch (err) {
                                   console.error('更新失败:', err);
                                 }
-                              }} className="px-3 py-1 bg-indigo-600 text-white rounded-xl text-xs font-bold">✅  保存</button>
+                              }} className="px-3 py-1 bg-indigo-600 text-white rounded-xl text-xs font-bold">✅ 保存/Simpan</button>
                             </div>
                           </div>
                         </div>
                       ) : (
                         <>
-                          <div className="flex items-center gap-3">
-                            <span className="text-2xl bg-white p-2 rounded-xl shadow-inner">{rule.icon}</span>
+                          <div className="flex items-center gap-3 pr-2">
+                            <span className="text-xl bg-white p-2 rounded-xl shadow-inner shrink-0">{rule.icon}</span>
                             <div>
-                              <p className="font-black text-sm">{rule.label}</p>
+                              <p className="font-black text-xs leading-snug">{rule.label}</p>
                               <p className={`text-xs font-black mt-0.5 ${rule.type === 'add' ? 'text-emerald-600' : 'text-rose-600'}`}>{rule.points > 0 ? '+' : ''}{rule.points}  🍎 </p>
                             </div>
                           </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => setEditingRule({...rule})} className="text-xs bg-white text-indigo-600 font-bold px-3 py-1.5 rounded-xl border shadow-sm active:scale-90">✏️  编辑</button>
+                          <div className="flex gap-1.5 shrink-0">
+                            <button onClick={() => setEditingRule({...rule})} className="text-[11px] bg-white text-indigo-600 font-bold px-2.5 py-1.5 rounded-xl border shadow-sm active:scale-90">✏️ </button>
                             <button onClick={async () => {
                               setGlobalRules(globalRules.filter(r => r.id !== rule.id));
                               try {
@@ -1473,7 +1565,7 @@
                               } catch (err) {
                                 console.error('删除规则失败:', err);
                               }
-                            }} className="text-xs bg-white text-slate-500 hover:text-rose-600 font-bold px-3 py-1.5 rounded-xl border shadow-sm active:scale-90">废除</button>
+                            }} className="text-[11px] bg-white text-slate-500 hover:text-rose-600 font-bold px-2.5 py-1.5 rounded-xl border shadow-sm active:scale-90">删/Padam</button>
                           </div>
                         </>
                       )}
@@ -1489,47 +1581,47 @@
           {activeTab === 'teachers' && (
             <div className="flex-1 max-w-5xl w-full mx-auto p-4 flex flex-col md:flex-row gap-6 overflow-y-auto animate-[fadeIn_0.15s_ease-out]">
               <div className="w-full md:w-[340px] bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col gap-4">
-                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2"> 🔑  颁发科任打分权限</h3>
+                <h3 className="font-black text-slate-800 text-base border-b border-slate-100 pb-2"> 🔑 添加老师 / Tambah Guru</h3>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-400">1. 选择任教科目</label>
-                  <input type="text" value={newTeacherSubject} onChange={(e) => setNewTeacherSubject(e.target.value)} placeholder="如: 华文、数学、科学..." className="w-full p-2.5 border rounded-xl bg-slate-50 font-black text-sm shadow-inner focus:outline-none focus:border-indigo-500" />
+                  <label className="text-[10px] font-bold text-slate-400">1. 任教科目 / Subjek</label>
+                  <input type="text" value={newTeacherSubject} onChange={(e) => setNewTeacherSubject(e.target.value)} placeholder="华文 / BM / BI / Sains..." className="w-full p-2.5 border rounded-xl bg-slate-50 font-black text-sm shadow-inner focus:outline-none focus:border-indigo-500" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-400">2. 教师姓名/尊称</label>
-                  <input type="text" value={newTeacherName} onChange={(e) => setNewTeacherName(e.target.value)} placeholder="如: 张老师, Mr. Wong..." className="w-full px-3 py-2 border rounded-xl text-sm font-bold bg-slate-50 focus:outline-none focus:border-indigo-500 shadow-inner" />
+                  <label className="text-[10px] font-bold text-slate-400">2. 教师姓名 / Nama Guru</label>
+                  <input type="text" value={newTeacherName} onChange={(e) => setNewTeacherName(e.target.value)} placeholder="如: Cikgu Ali / 张老师" className="w-full px-3 py-2 border rounded-xl text-sm font-bold bg-slate-50 focus:outline-none focus:border-indigo-500 shadow-inner" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-400">3. 设置老师登录密码（4至12位）</label>
-                  <input type="text" maxLength="12" value={newTeacherPin} onChange={(e) => setNewTeacherPin(e.target.value)} placeholder="如: Wong123" className="w-full px-3 py-2 border rounded-xl text-sm font-black tracking-widest text-center bg-slate-50 focus:outline-none focus:border-indigo-500 shadow-inner text-indigo-600" />
+                  <label className="text-[10px] font-bold text-slate-400">3. 登录密码 (4–12位) / Kata Laluan</label>
+                  <input type="text" maxLength="12" value={newTeacherPin} onChange={(e) => setNewTeacherPin(e.target.value)} placeholder="如: Ali123" className="w-full px-3 py-2 border rounded-xl text-sm font-black tracking-widest text-center bg-slate-50 focus:outline-none focus:border-indigo-500 shadow-inner text-indigo-600" />
                 </div>
-                <button onClick={handleAddTeacher} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] mt-2"> ✨  批准并下发门禁卡</button>
+                <button onClick={handleAddTeacher} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] mt-2"> ✨ 授权添加 / Daftar Guru</button>
                 
                 <div className="bg-slate-50 p-4 rounded-3xl border border-slate-200 flex flex-col gap-3 mt-2">
-                  <h3 className="font-black text-slate-700 text-sm border-b border-slate-200 pb-2"> 🔐  修改班主任密码</h3>
+                  <h3 className="font-black text-slate-700 text-sm border-b border-slate-200 pb-2"> 🔐 修改班主任密码 / Tukar Kata Laluan Admin</h3>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-bold text-slate-400">新的4-12位密码</label>
-                    <input type="password" maxLength="12" value={newAdminPin} onChange={(e) => setNewAdminPin(e.target.value)} placeholder="输入新密码..." className="w-full px-3 py-2 border rounded-xl text-sm font-black tracking-widest text-center bg-white focus:outline-none focus:border-indigo-500 shadow-inner text-indigo-600" />
+                    <label className="text-[10px] font-bold text-slate-400">新的 6 位数字密码 / PIN baharu (6 digit)</label>
+                    <input type="password" maxLength="12" value={newAdminPin} onChange={(e) => setNewAdminPin(e.target.value)} placeholder="••••••" className="w-full px-3 py-2 border rounded-xl text-sm font-black tracking-widest text-center bg-white focus:outline-none focus:border-indigo-500 shadow-inner text-indigo-600" />
                   </div>
                   <button onClick={async () => {
-                    if (newAdminPin.length !== 6 || isNaN(newAdminPin)) { alert("密码必须是 6 位纯数字！"); return; }
+                    if (newAdminPin.length !== 6 || isNaN(newAdminPin)) { alert("密码必须是 6 位纯数字！/ Mesti 6 digit nombor!"); return; }
                     try {
                       await fetchGAS('setAdminPassword', { newPassword: newAdminPin });
-                      showToast(' ✅  班主任密码已更新！');
+                      showToast(' ✅ 班主任密码已更新 / Kata laluan dikemas kini!');
                       setAdminPassword(newAdminPin);
                       setNewAdminPin("");
                     } catch (err) {
                       console.error('修改密码失败:', err);
                     }
                   }} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl text-sm shadow-md transition-all active:scale-95">
-                    🔐  更新密码
+                    🔐 更新密码 / Kemas Kini
                   </button>
                 </div>
               </div>
               <div className="flex-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-5 flex flex-col overflow-y-auto">
-                <h3 className="font-black text-slate-800 text-base mb-3 pb-2 border-b border-slate-100"> 👩‍🏫  班级当前科任老师名册 (卡片墙数据源)</h3>
+                <h3 className="font-black text-slate-800 text-base mb-3 pb-2 border-b border-slate-100"> 👩‍🏫 科任老师名册 / Senarai Guru</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
                   {teachersList.length === 0 ? (
-                    <p className="col-span-full text-center text-slate-400 py-12 text-xs font-bold"> 📭  您尚未给本班级配置任何科任老师，请在左侧添加！</p>
+                    <p className="col-span-full text-center text-slate-400 py-12 text-xs font-bold"> 📭 尚未添加老师 / Belum ada guru lagi</p>
                   ) : (
                     teachersList.map(t => (
                       <div key={t.id} className="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
@@ -1537,7 +1629,7 @@
                           <span className="text-2xl bg-indigo-100 p-2 text-indigo-700 rounded-xl border font-mono"> 👩‍🏫 </span>
                           <div>
                             <p className="font-black text-slate-800 text-sm">{t.name} <span className="text-xs bg-indigo-500 text-white font-black px-1.5 py-0.5 rounded ml-1">{t.subject}</span></p>
-                            <p className="text-[11px] font-bold text-slate-400 mt-1">白板登录PIN码: <span className="font-mono text-indigo-600 font-black">******</span></p>
+                            <p className="text-[11px] font-bold text-slate-400 mt-1">PIN: <span className="font-mono text-indigo-600 font-black">******</span></p>
                           </div>
                         </div>
                         <button onClick={async () => {
@@ -1548,7 +1640,7 @@
                             console.error('删除教师失败:', err);
                           }
                         }} className="text-xs bg-rose-50 border border-rose-100 text-rose-600 font-bold px-2 py-1.5 rounded-xl hover:bg-rose-100">
-                          收回门禁
+                          移除 / Buang
                         </button>
                       </div>
                     ))
@@ -1592,8 +1684,9 @@
           <div className={`w-full max-w-xs bg-white rounded-[32px] shadow-2xl p-6 flex flex-col items-center border border-slate-100 ${isError ? 'animate-[shake_0.5s_ease-in-out] border-rose-300 bg-rose-50/30' : ''}`}>
             
             <span className="text-3xl mb-1"> 🔑 </span>
-            <h3 className="font-black text-slate-800 text-lg">进入 {student.name} 的宠物园</h3>
-            <p className="text-xs text-slate-400 font-bold mb-5">请输入 6 位解锁密码</p>
+            <h3 className="font-black text-slate-800 text-lg text-center">进入 {student.name} 的宠物园</h3>
+            <p className="text-[11px] font-bold text-indigo-500 mb-1">{student.altName ? `${student.altName} · ` : ''}Taman Haiwan</p>
+            <p className="text-xs text-slate-400 font-bold mb-5">请输入 6 位密码 / Masukkan PIN 6 digit</p>
             
             <input 
               type="password" 
@@ -1612,15 +1705,15 @@
             <div className="flex gap-3 w-full">
               <button 
                 onClick={onClose} 
-                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl transition-all shadow-sm active:scale-95"
+                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm rounded-xl transition-all shadow-sm active:scale-95"
               >
-                取消
+                取消 / Batal
               </button>
               <button 
                 onClick={handleConfirm} 
-                className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-xl transition-all shadow-md active:scale-95"
+                className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm rounded-xl transition-all shadow-md active:scale-95"
               >
-                确认登录
+                确认 / Masuk
               </button>
             </div>
 
@@ -1649,12 +1742,12 @@
           <div className={`w-full max-w-sm bg-white rounded-[32px] p-6 border shadow-2xl flex flex-col gap-4 ${isError ? 'animate-[shake_0.5s_ease-in-out] border-rose-300 bg-rose-50/30' : ''}`}>
             
             <div className="flex justify-between items-center mb-1">
-              <h3 className="font-black text-slate-800 text-lg"> 🔐 进入{title}</h3>
+              <h3 className="font-black text-slate-800 text-lg"> 🔐 进入 / Masuk: {title}</h3>
               <button onClick={onClose} className="text-slate-400 hover:text-slate-600 font-black text-2xl active:scale-90">&times;</button>
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-slate-400 font-bold">请输入管理密码：</label>
+              <label className="text-xs text-slate-400 font-bold">请输入管理密码 / Masukkan kata laluan：</label>
               <input
                 type="password"
                 maxLength="12"
@@ -1671,8 +1764,8 @@
             </div>
             
             <div className="flex gap-3 mt-3">
-              <button onClick={onClose} className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-bold text-sm transition-all shadow-sm active:scale-95">取消</button>
-              <button onClick={handleConfirm} className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-sm shadow-md transition-all active:scale-95">核对登录</button>
+              <button onClick={onClose} className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm active:scale-95">取消 / Batal</button>
+              <button onClick={handleConfirm} className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md transition-all active:scale-95">登录 / Log Masuk</button>
             </div>
 
           </div>
@@ -1790,10 +1883,43 @@
       const [globalProducts, setGlobalProducts] = useState([]);
       const [globalStudents, setGlobalStudents] = useState([]);
       
+      const [moeToken, setMoeToken] = useState(() => extractAndStoreMoeToken());
+      const [moeNotice, setMoeNotice] = useState('');
+      const [loadError, setLoadError] = useState('');
+      const [reloadTick, setReloadTick] = useState(0);
       const [dataLoaded, setDataLoaded] = useState(false);
 
-      // --- 并行加载所有数据 (fetchGAS 引擎) ---
+      const handleMoeLogout = (notice = '') => {
+        clearStoredMoeToken();
+        setMoeToken(null);
+        setMoeNotice(notice);
+        setLoadError('');
+        setDataLoaded(false);
+        setCurrentView('login');
+        setActiveTeacher(null);
+        setSelectedStudentForLogin(null);
+        setIsTeacherLoginProcess(false);
+        setShowAdminAuth(false);
+        setGlobalStudents([]);
+        setTeachersList([]);
+        setAdminPasswordLoaded(false);
+      };
+
       useEffect(() => {
+        setMoeAuthRequiredHandler((reason) => {
+          const msg = reason === 'WRONG_TARGET'
+            ? '通行证不适用于本班级，请使用老师发来的正确链接重新登入。/ Pas tidak sah untuk kelas ini. Sila guna pautan yang betul daripada guru.'
+            : 'MOE 登录已失效或尚未验证，请重新使用 @moe-dl.edu.my 账号登入。/ Sesi MOE telah tamat atau belum disahkan. Sila log masuk semula.';
+          handleMoeLogout(msg);
+        });
+        return () => setMoeAuthRequiredHandler(null);
+      }, []);
+
+      // --- 并行加载所有数据 (必须通过 MOE 门禁后才请求后端) ---
+      useEffect(() => {
+        if (!moeToken) return;
+        let cancelled = false;
+        setLoadError('');
         const loadInitialData = async () => {
           try {
             const [studentsData, teachersData, rulesData, productsData, levelConf, adminPwd, itemsData] = await Promise.all([
@@ -1805,6 +1931,7 @@
               fetchGAS('getAdminPassword'),
               fetchGAS('getItems').catch(err => { console.error('读取 Items 失败:', err); return []; })
             ]);
+            if (cancelled) return;
 
             setGlobalStudents(studentsData || []);
             setTeachersList(teachersData || []);
@@ -1829,11 +1956,15 @@
             setAdminPasswordLoaded(true);
             setDataLoaded(true);
           } catch (err) {
+            if (cancelled) return;
+            if (err && err.message === 'MOE_AUTH_REQUIRED') return;
             console.error("加载初始数据失败:", err);
+            setLoadError('无法连接服务器，请检查网络或稍后重试。/ Tidak dapat menghubungi pelayan.');
           }
         };
         loadInitialData();
-      }, []);
+        return () => { cancelled = true; };
+      }, [moeToken, reloadTick]);
 
       // 🌿 找出马来西亚今天所属的星期
       const malaysiaDateParts = new Intl.DateTimeFormat('en-GB', {
@@ -2602,14 +2733,98 @@
         }
       };
 
+      if (!moeToken) {
+        return (
+          <div className="w-screen h-screen flex flex-col items-center justify-center sl-aurora-bg p-4 sm:p-5 relative overflow-y-auto">
+            <span className="sl-twinkle text-2xl top-[12%] left-[12%]" style={{ '--dur': '3.2s' }}>✨</span>
+            <span className="sl-twinkle text-xl top-[18%] right-[14%]" style={{ '--dur': '4.1s', '--delay': '0.7s' }}>⭐</span>
+            <span className="sl-twinkle text-2xl bottom-[14%] left-[18%]" style={{ '--dur': '3.8s', '--delay': '1.2s' }}>🌙</span>
+            <div className="w-full max-w-lg bg-white/90 backdrop-blur-xl border-2 border-white rounded-[2rem] p-6 sm:p-8 text-center shadow-[0_24px_60px_-20px_rgba(109,40,217,0.38)] z-10 my-auto">
+              <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-200/95 via-yellow-100 to-purple-200/95 text-violet-800 text-[11px] font-black border border-white shadow-sm mb-3">
+                ⭐ 2027 四年级 · Tahun 4
+              </div>
+              <div className="text-4xl sm:text-5xl mb-2">🔐</div>
+              <h1 className="text-2xl font-black text-indigo-950 tracking-tight">2027 四年级宠物乐园</h1>
+              <p className="text-xs font-extrabold text-violet-600 mt-0.5 tracking-wide">Taman Haiwan Tahun 4 · 2027</p>
+              <p className="text-sm text-violet-900/85 font-bold mt-3 leading-relaxed">
+                请先使用 <span className="text-violet-700 font-black">@moe-dl.edu.my</span>（DELIMa）账号登入。
+              </p>
+              <p className="text-xs text-slate-600 font-semibold mt-1 leading-relaxed">
+                Sila log masuk menggunakan akaun <span className="text-violet-700 font-bold">MOE (@moe-dl.edu.my / DELIMa)</span> terlebih dahulu.
+              </p>
+              {moeNotice && (
+                <div className="mt-4 px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold leading-relaxed">
+                  {moeNotice}
+                </div>
+              )}
+              <a
+                href={MOE_LOGIN_LINK}
+                className="mt-5 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 hover:brightness-110 text-white font-black shadow-[0_12px_28px_-10px_rgba(124,58,237,0.6)] transition-all active:scale-95 flex flex-col items-center justify-center"
+              >
+                <span className="text-base leading-snug">用 MOE 账号登入 →</span>
+                <span className="text-[11px] font-bold opacity-90 mt-0.5">Log Masuk Akaun MOE (DELIMa)</span>
+              </a>
+
+              {/* 双语家长极简引导卡片 */}
+              <div className="mt-5 text-left bg-violet-50/75 border border-violet-200/70 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                <div className="text-xs font-black text-violet-900 flex items-center gap-1.5">
+                  <span>💡</span>
+                  <span>第一次登入看这里 · Panduan Log Masuk</span>
+                </div>
+                <div className="flex gap-2 items-start">
+                  <span className="shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white text-[10px] font-black flex items-center justify-center mt-0.5">1</span>
+                  <div className="text-[11.5px] leading-relaxed">
+                    <div className="font-bold text-slate-800">点击上方按钮后，选择孩子的 <code className="bg-white px-1 rounded text-violet-700">m-xxxxx@moe-dl.edu.my</code> 账号。</div>
+                    <div className="text-slate-500 font-medium">Pilih akaun DELIMa anak (<code className="bg-white px-1 rounded text-violet-700">m-xxxxx@moe-dl.edu.my</code>).</div>
+                  </div>
+                </div>
+                <div className="flex gap-2 items-start">
+                  <span className="shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white text-[10px] font-black flex items-center justify-center mt-0.5">2</span>
+                  <div className="text-[11.5px] leading-relaxed">
+                    <div className="font-bold text-slate-800">手机还没加入？点 <b>「使用其他账号 / Add another account」</b> 登入一次。</div>
+                    <div className="text-slate-500 font-medium">Belum ada akaun di telefon? Tekan <b>Add another account</b>.</div>
+                  </div>
+                </div>
+                <div className="flex gap-2 items-start">
+                  <span className="shrink-0 w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-black flex items-center justify-center mt-0.5">3</span>
+                  <div className="text-[11.5px] leading-relaxed">
+                    <div className="font-bold text-slate-800">若出现 <b>Sorry, unable to open the file</b>，请用 <b>无痕窗口</b> 或换另一个浏览器仅登孩子账号。</div>
+                    <div className="text-slate-500 font-medium">Jika keluar ralat tersebut, buka menggunakan mod <b>Incognito</b> atau pelayar lain.</div>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-400 font-bold mt-4 leading-relaxed">
+                关闭标签页后需重新登入 · 老师请使用个人 MOE 账号进入
+                <br />
+                Sila log masuk semula selepas menutup tab pelayar.
+              </p>
+            </div>
+          </div>
+        );
+      }
+
       if (!dataLoaded) {
         return (
-          <div className="w-screen h-screen flex flex-col items-center justify-center sl-aurora-bg relative overflow-hidden">
+          <div className="w-screen h-screen flex flex-col items-center justify-center sl-aurora-bg relative overflow-hidden p-5">
             <span className="sl-twinkle text-2xl top-[18%] left-[20%]" style={{ '--dur': '3s' }}>✨</span>
             <span className="sl-twinkle text-xl top-[25%] right-[18%]" style={{ '--dur': '4s', '--delay': '0.8s' }}>⭐</span>
             <span className="sl-twinkle text-2xl bottom-[24%] left-[28%]" style={{ '--dur': '3.5s', '--delay': '1.2s' }}>🌙</span>
-            <div className="w-16 h-16 border-4 border-white/60 border-t-violet-500 rounded-full animate-spin shadow-lg"></div>
-            <p className="mt-5 text-violet-900 font-black tracking-wide animate-pulse">✨ 正在进入 2027 星空宠物乐园...</p>
+            {loadError ? (
+              <div className="w-full max-w-sm bg-white/90 rounded-[2rem] p-6 text-center shadow-xl border-2 border-white z-10">
+                <div className="text-4xl mb-2">⚠️</div>
+                <p className="text-sm font-black text-slate-800">{loadError}</p>
+                <div className="mt-5 flex gap-2.5">
+                  <button onClick={() => setReloadTick(t => t + 1)} className="flex-1 py-2.5 rounded-xl bg-violet-600 text-white font-black text-xs shadow">重试 / Cuba lagi</button>
+                  <button onClick={() => handleMoeLogout('')} className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-black text-xs">重新登入</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="w-16 h-16 border-4 border-white/60 border-t-violet-500 rounded-full animate-spin shadow-lg"></div>
+                <p className="mt-5 text-violet-900 font-black tracking-wide animate-pulse">✨ 正在进入 2027 四年级星空宠物乐园...</p>
+              </>
+            )}
           </div>
         );
       }
@@ -2624,15 +2839,15 @@
         return (
           <div className="w-screen h-screen bg-slate-100 p-6 flex flex-col overflow-hidden relative animate-[fadeIn_0.2s_ease-out]">
             <div className="w-full max-w-4xl mx-auto flex justify-between items-center z-10 mb-8">
-              <div><h1 className="text-2xl font-black text-indigo-950 tracking-tight"> 🏫 教师办公室 (Bilik Guru)</h1><p className="text-xs text-slate-400 font-bold mt-0.5">请点击您的名字卡片登录打分台</p></div>
-              <button onClick={() => setCurrentView('login')} className="px-4 py-2 bg-slate-800 text-white rounded-xl font-bold text-xs shadow-md">返回学生大厅</button>
+              <div><h1 className="text-2xl font-black text-indigo-950 tracking-tight"> 🏫 教师办公室 / Bilik Guru</h1><p className="text-xs text-slate-400 font-bold mt-0.5">请点击您的名字卡片登录打分台 / Sila tekan kad nama anda untuk log masuk</p></div>
+              <button onClick={() => setCurrentView('login')} className="px-4 py-2 bg-slate-800 text-white rounded-xl font-bold text-xs shadow-md">返回 / Kembali</button>
             </div>
             <div className="flex-1 w-full max-w-4xl mx-auto z-10">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {teachersList.map(t => (
                   <button key={t.id} onClick={() => { setIsTeacherLoginProcess(true); setSelectedStudentForLogin(t); }} className="bg-white p-5 rounded-3xl border-2 border-transparent shadow-sm flex items-center gap-4 text-left transition-all hover:border-indigo-500 hover:shadow-md active:scale-95 group">
                     <span className="text-4xl bg-indigo-50 group-hover:bg-indigo-100 p-3 rounded-2xl transition-colors">👩‍🏫</span>
-                    <div><span className="text-xs bg-indigo-600 text-white font-black px-2 py-0.5 rounded-md">{t.subject}老师</span><h3 className="font-black text-slate-800 text-lg mt-1 group-hover:text-indigo-600">{t.name}</h3></div>
+                    <div><span className="text-xs bg-indigo-600 text-white font-black px-2 py-0.5 rounded-md">{t.subject}</span><h3 className="font-black text-slate-800 text-lg mt-1 group-hover:text-indigo-600">{t.name}</h3></div>
                   </button>
                 ))}
               </div>
@@ -3428,14 +3643,15 @@
           <div className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 z-10 mb-5 sl-glass-bar rounded-[1.8rem] px-5 py-3.5">
             <div>
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-200/95 via-yellow-100 to-purple-200/95 text-violet-800 text-[10px] font-black tracking-wide border border-white/85 shadow-sm">⭐ 2027 星空魔法学院</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-200/95 via-yellow-100 to-purple-200/95 text-violet-800 text-[10px] font-black tracking-wide border border-white/85 shadow-sm">⭐ 2027 四年级 · Tahun 4</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black text-indigo-950 tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">🏫 2027 班级宠物乐园</h1>
-              <p className="text-xs text-violet-700/75 font-bold mt-0.5">请在白板上点击你的名字登录，老师请点右上角通道</p>
+              <h1 className="text-xl sm:text-2xl font-black text-indigo-950 tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">🏫 2027 四年级宠物乐园</h1>
+              <p className="text-xs text-violet-700/75 font-bold mt-0.5">点击你的名字登录 / Klik nama anda · 老师请点右上角 / Guru di kanan atas</p>
             </div>
-            <div className="flex gap-2.5 shrink-0">
-              <button onClick={() => setCurrentView('teacher_office')} className="px-4 py-2.5 bg-white/85 hover:bg-white text-violet-700 rounded-2xl font-black text-xs border border-white shadow-[0_6px_16px_-6px_rgba(124,58,237,0.3)] transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-1">👩‍🏫 科任打分</button>
-              <button onClick={() => setShowAdminAuth(true)} className="px-4 py-2.5 bg-gradient-to-r from-indigo-900 via-violet-900 to-purple-900 hover:brightness-110 text-amber-300 rounded-2xl font-black text-xs border border-violet-400/40 shadow-[0_6px_18px_-4px_rgba(76,29,149,0.5)] transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-1">👑 班主任后台</button>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button onClick={() => setCurrentView('teacher_office')} className="px-4 py-2.5 bg-white/85 hover:bg-white text-violet-700 rounded-2xl font-black text-xs border border-white shadow-[0_6px_16px_-6px_rgba(124,58,237,0.3)] transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-1">👩‍🏫 科任打分 / Markah</button>
+              <button onClick={() => setShowAdminAuth(true)} className="px-4 py-2.5 bg-gradient-to-r from-indigo-900 via-violet-900 to-purple-900 hover:brightness-110 text-amber-300 rounded-2xl font-black text-xs border border-violet-400/40 shadow-[0_6px_18px_-4px_rgba(76,29,149,0.5)] transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-1">👑 班主任 / Admin</button>
+              <button onClick={() => handleMoeLogout('您已退出当前浏览器的 MOE 登入。/ Anda telah log keluar daripada sesi MOE ini.')} className="px-3.5 py-2.5 bg-white/70 hover:bg-white text-slate-600 rounded-2xl font-black text-xs border border-white/90 shadow-sm transition-all active:scale-95 flex items-center gap-1" title="退出 MOE 登入 / Log Keluar">🚪 退出登入</button>
             </div>
           </div>
 
@@ -3446,7 +3662,7 @@
                 const lv = s.petId ? Math.max(1, levelThresholds.reduce((acc, t, idx) => (idx >= 1 && Number(s.totalExp || 0) >= t ? idx : acc), 1)) : 0;
                 const avatarSrc = s.petId ? `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}/avatar/${s.petId}/${lv}.webp` : null;
                 return (
-                  <button key={s.id} onClick={() => { setIsTeacherLoginProcess(false); setSelectedStudentForLogin(s); }} className="bg-white/78 hover:bg-white/95 backdrop-blur-md p-4 rounded-[1.6rem] border-2 border-white/95 shadow-[0_10px_24px_-12px_rgba(109,40,217,0.28)] flex flex-col items-center justify-center text-center transition-all hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_16px_32px_-12px_rgba(139,92,246,0.42)] active:scale-95 group min-h-[118px] relative overflow-hidden">
+                  <button key={s.id} onClick={() => { setIsTeacherLoginProcess(false); setSelectedStudentForLogin(s); }} className="bg-white/78 hover:bg-white/95 backdrop-blur-md p-4 rounded-[1.6rem] border-2 border-white/95 shadow-[0_10px_24px_-12px_rgba(109,40,217,0.28)] flex flex-col items-center justify-center text-center transition-all hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_16px_32px_-12px_rgba(139,92,246,0.42)] active:scale-95 group min-h-[126px] relative overflow-hidden">
                     <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-100 via-pink-50 to-sky-100 border-2 border-white shadow-sm flex items-center justify-center mb-2 overflow-hidden group-hover:scale-110 transition-transform">
                       {avatarSrc ? (
                         <img src={avatarSrc} alt={s.name} className="w-11 h-11 object-contain drop-shadow-sm" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement.textContent = '🐾'; }} />
@@ -3454,7 +3670,8 @@
                         <span className="text-2xl">🥚</span>
                       )}
                     </div>
-                    <span className="font-black text-indigo-950 text-sm group-hover:text-violet-700 truncate w-full">{s.name}</span>
+                    <span className="font-black text-indigo-950 text-sm group-hover:text-violet-700 truncate w-full">{displayStudentName(s.name)}</span>
+                    {s.altName && <span className="text-[10px] font-bold text-slate-500 tracking-wide truncate w-full mt-0.5">{s.altName}</span>}
                     <div className="flex gap-1 items-center justify-center flex-wrap mt-1.5 min-h-[18px]">
                       {s.mythUnlocked && <span className="text-[9px] bg-gradient-to-r from-amber-100 to-purple-100 text-violet-800 border border-violet-200/80 px-2 py-0.5 rounded-full font-black shadow-sm">🐲 神兽解封</span>}
                       {s.group && <span className="text-[9px] bg-sky-50 text-sky-600 border border-sky-200/70 font-bold px-2 py-0.5 rounded-full">{s.group}</span>}
@@ -3465,7 +3682,7 @@
             </div>
           </div>
           {selectedStudentForLogin && !isTeacherLoginProcess && (
-            <TeacherLoginModal title={`${selectedStudentForLogin.name} 的宠物园`} correctPassword={selectedStudentForLogin.pin} onClose={() => { setSelectedStudentForLogin(null); }} onSuccess={async () => {
+            <TeacherLoginModal title={`${displayStudentName(selectedStudentForLogin.name)}${selectedStudentForLogin.altName ? ' (' + selectedStudentForLogin.altName + ')' : ''}`} correctPassword={selectedStudentForLogin.pin} onClose={() => { setSelectedStudentForLogin(null); }} onSuccess={async () => {
               const currentDB = globalStudents.find(gs => gs.id === selectedStudentForLogin.id) || selectedStudentForLogin;
               // 🎒 切换学生时先清空上一位学生的道具状态，避免短暂显示别人的装备
               setInventoryLoading(true);
@@ -3570,7 +3787,7 @@
               }
             }} />
           )}
-          {showAdminAuth && adminPasswordLoaded && <TeacherLoginModal title="班主任超级后台" correctPassword={adminPassword} onClose={() => setShowAdminAuth(false)} onSuccess={() => { setCurrentView("admin"); setShowAdminAuth(false); }} />}
+          {showAdminAuth && adminPasswordLoaded && <TeacherLoginModal title="班主任后台 / Admin" correctPassword={adminPassword} onClose={() => setShowAdminAuth(false)} onSuccess={() => { setCurrentView("admin"); setShowAdminAuth(false); }} />}
         </div>
       );
     }
