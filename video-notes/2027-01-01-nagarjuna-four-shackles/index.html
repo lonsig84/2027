@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>龙树与四重枷锁 · 黑曜星河禅意笔记</title>
+<style>
+  :root {
+    --bg: #070c18;
+    --card: #0e1629;
+    --card-2: #15213b;
+    --gold: #e6c27a;
+    --platinum: #d8e2f0;
+    --jade: #38c9a8;
+    --coral: #eb7260;
+    --text: #f3f6fb;
+    --muted: #9eb0cb;
+    --border: rgba(230, 194, 122, 0.24);
+    --font-scale: 1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(230, 194, 122, 0.14), transparent 36%),
+      radial-gradient(circle at 86% 12%, rgba(56, 201, 168, 0.14), transparent 34%),
+      radial-gradient(circle at 50% 90%, rgba(235, 114, 96, 0.10), transparent 42%),
+      var(--bg);
+    color: var(--text); line-height: 1.82;
+    font-size: calc(16px * var(--font-scale));
+    min-height: 100vh; padding-bottom: 64px;
+  }
+  .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.08); z-index: 1000; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--jade), var(--coral)); }
+  .topbar {
+    position: sticky; top: 4px; z-index: 900; backdrop-filter: blur(14px);
+    background: rgba(7, 12, 24, 0.88); border-bottom: 1px solid var(--border); padding: 10px 16px;
+  }
+  .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand {
+    font-weight: 900; font-size: 0.96rem;
+    background: linear-gradient(90deg, var(--gold), var(--platinum), var(--jade));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; font-weight: 600;
+    text-decoration: none; cursor: pointer; transition: 0.2s ease;
+  }
+  .pill-btn:hover { transform: translateY(-1px); border-color: var(--gold); color: var(--gold); }
+  .pill-btn.primary { background: linear-gradient(135deg, var(--gold), #c99742); border-color: transparent; color: #191100; font-weight: 800; }
+  .font-group { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .font-group button { background: var(--card-2); color: var(--text); border: none; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; font-weight: 700; }
+  .font-group button.active { background: var(--jade); color: #04211b; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 0; }
+  .hero {
+    border-radius: 24px; overflow: hidden; border: 1px solid rgba(230, 194, 122, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); margin-bottom: 24px; background: var(--card);
+  }
+  .hero img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  .hero-body { padding: 26px 24px 28px; background: linear-gradient(180deg, rgba(14,22,41,0.96), rgba(7,12,24,0.99)); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge { padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  .badge.gld { background: rgba(230,194,122,0.18); color: #f6e0aa; border: 1px solid rgba(230,194,122,0.45); }
+  .badge.jad { background: rgba(56,201,168,0.16); color: #9ff7e2; border: 1px solid rgba(56,201,168,0.42); }
+  .badge.cor { background: rgba(235,114,96,0.18); color: #ffc5bc; border: 1px solid rgba(235,114,96,0.45); }
+  h1 {
+    font-size: clamp(1.68rem, 4vw, 2.42rem); line-height: 1.25; font-weight: 900; margin-bottom: 10px;
+    background: linear-gradient(90deg, #fff, var(--gold), var(--jade));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 12px; }
+  .meta-line { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--gold); }
+  .meta-line a { color: var(--jade); }
+
+  .verse-box {
+    background: linear-gradient(135deg, rgba(230,194,122,0.12), rgba(56,201,168,0.10));
+    border: 1px solid rgba(230,194,122,0.4); border-radius: 18px;
+    padding: 20px 22px; text-align: center; margin: 22px 0;
+  }
+  .verse-box p { font-size: 1.15rem; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+  .verse-box small { color: var(--muted); display: block; margin-top: 6px; }
+
+  .sec-title { display: flex; align-items: center; gap: 10px; font-size: 1.32rem; font-weight: 900; margin: 32px 0 14px; }
+  .sec-title .dot { width: 12px; height: 28px; border-radius: 6px; background: linear-gradient(180deg, var(--gold), var(--jade)); }
+
+  .quote-card {
+    background: linear-gradient(135deg, #16223e, #0c1324);
+    border: 1px solid rgba(56, 201, 168, 0.35);
+    border-radius: 20px; padding: 22px; text-align: center;
+  }
+  .quote-text { font-size: clamp(1.06rem, 2.1vw, 1.28rem); font-weight: 800; color: var(--gold); min-height: 3.1em; display: flex; align-items: center; justify-content: center; }
+  .quote-src { color: var(--jade); font-size: 0.86rem; margin-top: 8px; font-weight: 700; }
+  .quote-controls { margin-top: 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 680px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 16px; padding: 11px 8px; cursor: pointer; font-weight: 800; transition: 0.2s ease;
+  }
+  .tab-btn .num { display: block; font-size: 0.72rem; opacity: 0.85; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--gold), #b98b3c);
+    color: #191100; border-color: transparent; box-shadow: 0 10px 24px rgba(230,194,122,0.3);
+    transform: translateY(-2px);
+  }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; box-shadow: 0 18px 42px rgba(0,0,0,0.45); }
+  .panel.active { display: block; }
+  .panel img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  .panel-body { padding: 22px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .panel-head h3 { font-size: 1.35rem; font-weight: 900; color: var(--gold); }
+  .panel-time { font-size: 0.84rem; color: var(--jade); font-weight: 700; }
+  .motto {
+    margin-top: 12px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(56, 201, 168, 0.12); border-left: 4px solid var(--jade);
+    color: #b7ffec; font-weight: 700;
+  }
+
+  .info-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; margin-bottom: 20px; }
+  .info-card img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  .info-body { padding: 20px 22px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  th { background: var(--card-2); color: var(--gold); }
+
+  .checklist { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 6px; border-bottom: 1px dashed rgba(255,255,255,0.12); cursor: pointer; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input { width: 19px; height: 19px; margin-top: 4px; accent-color: var(--jade); cursor: pointer; }
+  .check-item.done span { text-decoration: line-through; color: var(--muted); }
+  .check-stat { font-size: 0.88rem; color: var(--gold); font-weight: 700; margin-top: 8px; }
+
+  .quiz-box { background: var(--card); border: 1px solid rgba(230,194,122,0.32); border-radius: 22px; padding: 20px 22px; }
+  .q-item { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .q-item:last-of-type { border-bottom: none; }
+  .q-title { font-weight: 800; margin-bottom: 8px; }
+  .q-opts { display: grid; gap: 8px; }
+  .q-opt {
+    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    text-align: left; border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 0.92rem;
+  }
+  .q-opt.selected { background: rgba(56,201,168,0.16); border-color: var(--jade); color: #a7ffeb; font-weight: 700; }
+  .quiz-result { margin-top: 14px; padding: 16px 18px; border-radius: 14px; background: rgba(230,194,122,0.14); border: 1px solid var(--gold); display: none; }
+
+  .transcript-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .search-input { flex: 1 1 220px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 0.9rem; outline: none; }
+  .transcript-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; max-height: 480px; overflow-y: auto; }
+  .transcript-wrap.collapsed { display: none; }
+  .tr-line { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 6px 4px; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 0.9rem; }
+  .tr-ts { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+  mark { background: var(--gold); color: #191100; border-radius: 4px; padding: 0 3px; }
+
+  .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .tag { font-size: 0.8rem; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--jade); border: 1px solid var(--border); }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--gold); color: #191100; font-weight: 800;
+    padding: 9px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 2000;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">✦ 龙树《中论》· 四重枷锁与钥匙</div>
+    <div class="top-actions">
+      <a class="pill-btn primary" href="https://www.facebook.com/share/v/198RNe8WWD/" target="_blank" rel="noopener">↗ Facebook 原视频</a>
+      <a class="pill-btn" href="#shackles">四重枷锁</a>
+      <a class="pill-btn" href="#table">八不对照</a>
+      <a class="pill-btn" href="#quiz">自测</a>
+      <a class="pill-btn" href="#transcript">逐字原稿 (714段)</a>
+      <div class="font-group">
+        <button onclick="setFont(0.92, this)">A-</button>
+        <button onclick="setFont(1, this)" class="active">A</button>
+        <button onclick="setFont(1.12, this)">A+</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <img src="./images/01_cover.jpg" alt="龙树金钥匙打开四重枷锁" />
+    <div class="hero-body">
+      <div class="badges">
+        <span class="badge gld">龙树菩萨 · 中论</span>
+        <span class="badge jad">黑曜星河禅意风</span>
+        <span class="badge cor">55:58 · 714 段完整校对稿</span>
+      </div>
+      <h1>《困住你的四重枷锁，龙树 1800 年前就留下了钥匙》</h1>
+      <p class="hero-sub">得到怕失去、老了怕来不及、孤独或窒息、幸福总在下一站 —— 用「八不中道」破除自性见，灭戏论、得寂灭。</p>
+      <div class="meta-line">
+        <span>🎬 UP主：福願</span>
+        <span>📅 归档：2027-01-01（lonsig84/2027 首篇）</span>
+        <span>🔗 <a href="https://www.facebook.com/share/v/198RNe8WWD/" target="_blank" rel="noopener">点击直达原视频</a></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="verse-box">
+    <p>不生亦不灭，不常亦不断，不一亦不异，不来亦不出。<br />能说是因缘，善灭诸戏论，我稽首礼佛，诸说中第一。</p>
+    <small>—— 龙树菩萨《中论》开篇「归敬偈」· 鸠摩罗什法师汉译</small>
+  </div>
+
+  <h2 class="sec-title"><span class="dot"></span>核心金句轮播</h2>
+  <section class="quote-card">
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-src" id="quoteSrc"></div>
+    <div class="quote-controls">
+      <button class="pill-btn" onclick="prevQuote()">← 上一句</button>
+      <button class="pill-btn primary" onclick="copyQuote()">复制金句</button>
+      <button class="pill-btn" onclick="nextQuote()">下一句 →</button>
+    </div>
+  </section>
+
+  <h2 class="sec-title" id="shackles"><span class="dot"></span>四重枷锁 × 八不中道（点击切换）</h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('s1', this)"><span class="num">01 · 09:44</span>生灭（得失）</button>
+    <button class="tab-btn" onclick="switchTab('s2', this)"><span class="num">02 · 19:00</span>常断（时间）</button>
+    <button class="tab-btn" onclick="switchTab('s3', this)"><span class="num">03 · 30:40</span>一异（关系）</button>
+    <button class="tab-btn" onclick="switchTab('s4', this)"><span class="num">04 · 38:52</span>来去（当下）</button>
+  </div>
+
+  <article class="panel active" id="panel-s1">
+    <img src="./images/02_gain_loss.jpg" alt="生灭枷锁：得到了怕失去" />
+    <div class="panel-body">
+      <div class="panel-head"><h3>一、生灭的枷锁 ——「不生亦不灭」</h3><span class="panel-time">⏱ 09:44 – 19:00</span></div>
+      <p>我们把得到看成绝对的生、把失去看成绝对的灭，心如钟摆在欣喜若狂与痛不欲生间来回撞击。《观因缘品》云：<strong>「诸法不自生，亦不从他生，不共不无因，是故知无生。」</strong></p>
+      <div class="motto">失去的只是一段因缘散去，而不是生命的终结；善因还在播种，新的因缘终会成熟。</div>
+    </div>
+  </article>
+  <article class="panel" id="panel-s2">
+    <img src="./images/03_time.jpg" alt="常断枷锁：老了怕来不及" />
+    <div class="panel-body">
+      <div class="panel-head"><h3>二、常断的枷锁 ——「不常亦不断」</h3><span class="panel-time">⏱ 19:00 – 30:40</span></div>
+      <p>《观有无品》：「定有则着常，定无则着断。」青目论师以<strong>一粒稻谷</strong>作喻：发芽长成的既非原来那一粒，也非凭空断灭——这就是缘起相续。《观时品》：「因物故有时，离物何有时。」</p>
+      <div class="motto">不被社会无形的钟表裹挟：此刻开始，从来就不算太晚。</div>
+    </div>
+  </article>
+  <article class="panel" id="panel-s3">
+    <img src="./images/05_key.jpg" alt="一异枷锁与空性自在" />
+    <div class="panel-body">
+      <div class="panel-head"><h3>三、一异的枷锁 ——「不一亦不异」</h3><span class="panel-time">⏱ 30:40 – 38:52</span></div>
+      <p>和别人不一样就觉孤单，和别人一样又觉窒息。龙树以「不一亦不异」解开关系的结：<strong>和而不同</strong>（对应「不一」：尊重彼此独特的因缘背景）+ <strong>同体大悲</strong>（对应「不异」：在缘起网络中彼此相连）。</p>
+      <div class="motto">观一异而不陷入孤立：既有独立清醒，又有慈悲连接。</div>
+    </div>
+  </article>
+  <article class="panel" id="panel-s4">
+    <img src="./images/04_next_stop.jpg" alt="来去枷锁：幸福只可能在这一站" />
+    <div class="panel-body">
+      <div class="panel-head"><h3>四、来去的枷锁 ——「不来亦不出（去）」</h3><span class="panel-time">⏱ 38:52 – 47:37</span></div>
+      <p>《观去来品》三时破执：「已去无有去，未去亦无去，离已去未去，去时亦无去。」印顺法师《中论讲记》点醒我们：总觉得幸福在下一站，只会一生在路上奔忙内耗。</p>
+      <div class="motto">幸福不在下一站，幸福只可能在这一站！</div>
+    </div>
+  </article>
+
+  <h2 class="sec-title" id="table"><span class="dot"></span>四重枷锁 × 八不中道速查表</h2>
+  <table>
+    <thead><tr><th>枷锁</th><th>日常痛苦</th><th>中论钥匙</th><th>生活心法</th></tr></thead>
+    <tbody>
+      <tr><td><strong>生灭</strong></td><td>得到了就怕失去</td><td>不生亦不灭</td><td>观生灭而不执得失</td></tr>
+      <tr><td><strong>常断</strong></td><td>青春逝去怕来不及</td><td>不常亦不断</td><td>观常断而不陷焦虑</td></tr>
+      <tr><td><strong>一异</strong></td><td>不同觉孤单、相同觉窒息</td><td>不一亦不异</td><td>和而不同 + 同体大悲</td></tr>
+      <tr><td><strong>来去</strong></td><td>总觉幸福在下一站</td><td>不来亦不出（去）</td><td>观来去而不陷内耗</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec-title"><span class="dot"></span>每日「中道」解缚打卡</h2>
+  <section class="checklist" id="checklist">
+    <label class="check-item"><input type="checkbox" data-key="m1" /><span><strong>观生灭：</strong>遇到得失起伏，觉察只是因缘聚散，不急着大喜大悲。</span></label>
+    <label class="check-item"><input type="checkbox" data-key="m2" /><span><strong>观常断：</strong>放下「来不及」焦虑，把今天能做的一小步稳稳做好。</span></label>
+    <label class="check-item"><input type="checkbox" data-key="m3" /><span><strong>观一异：</strong>允许自己与别人不同，也对身边人保有一份同体理解。</span></label>
+    <label class="check-item"><input type="checkbox" data-key="m4" /><span><strong>观来去：</strong>停下「等下次再幸福」，认真感受此刻这一站。</span></label>
+    <div class="check-stat" id="checkStat">今日解缚进度：0 / 4</div>
+  </section>
+
+  <h2 class="sec-title" id="quiz"><span class="dot"></span>5 题禅意自测</h2>
+  <section class="quiz-box">
+    <div class="q-item" data-q="0">
+      <div class="q-title">1. 龙树菩萨造《中论》的根本目的是？</div>
+      <div class="q-opts">
+        <button class="q-opt" data-score="0">在辩论场上赢过所有人</button>
+        <button class="q-opt" data-score="1">灭戏论、得寂灭，破除自性见执着</button>
+      </div>
+    </div>
+    <div class="q-item" data-q="1">
+      <div class="q-title">2. 「得到了怕失去」对应哪一重枷锁？</div>
+      <div class="q-opts">
+        <button class="q-opt" data-score="1">生灭的枷锁（不生亦不灭）</button>
+        <button class="q-opt" data-score="0">一异的枷锁（不一亦不异）</button>
+      </div>
+    </div>
+    <div class="q-item" data-q="2">
+      <div class="q-title">3. 「不一亦不异」落在人际关系里，最贴切的理解是？</div>
+      <div class="q-opts">
+        <button class="q-opt" data-score="1">和而不同（不一）+ 同体大悲（不异）</button>
+        <button class="q-opt" data-score="0">彻底断绝一切往来</button>
+      </div>
+    </div>
+    <div class="q-item" data-q="3">
+      <div class="q-title">4. 「幸福不在下一站，幸福只可能在这一站」化解的是？</div>
+      <div class="q-opts">
+        <button class="q-opt" data-score="1">来去的枷锁（不来亦不出）</button>
+        <button class="q-opt" data-score="0">只是地理定位问题</button>
+      </div>
+    </div>
+    <div class="q-item" data-q="4">
+      <div class="q-title">5. 龙树菩萨提醒的「空性」是不是什么都不重要、冷漠摆烂？</div>
+      <div class="q-opts">
+        <button class="q-opt" data-score="0">是的，反正都是空的</button>
+        <button class="q-opt" data-score="1">不是！那是「恶取空」；正因缘起性空，善因与行动才有意义</button>
+      </div>
+    </div>
+    <button class="pill-btn primary" onclick="calcQuiz()">查看得分</button>
+    <div class="quiz-result" id="quizResult"></div>
+  </section>
+
+  <h2 class="sec-title" id="transcript"><span class="dot"></span>完整逐字原稿（00:00 – 55:58 · 共 714 段）</h2>
+  <div class="transcript-controls">
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 搜索关键词（如：中论、鸠摩罗什、稻谷、下一站、空性）" oninput="renderTranscript()" />
+    <button class="pill-btn" onclick="filterTr('all')">全部</button>
+    <button class="pill-btn" onclick="filterTr('intro')">开篇</button>
+    <button class="pill-btn" onclick="filterTr('bg')">背景</button>
+    <button class="pill-btn" onclick="filterTr('s1')">生灭</button>
+    <button class="pill-btn" onclick="filterTr('s2')">常断</button>
+    <button class="pill-btn" onclick="filterTr('s3')">一异</button>
+    <button class="pill-btn" onclick="filterTr('s4')">来去</button>
+    <button class="pill-btn" onclick="filterTr('outro')">总结</button>
+    <button class="pill-btn primary" id="toggleTrBtn" onclick="toggleTranscript()">折叠原稿</button>
+  </div>
+  <div class="transcript-wrap" id="transcriptWrap"></div>
+
+  <div class="tags-row">
+    <span class="tag">#龙树菩萨</span>
+    <span class="tag">#中论</span>
+    <span class="tag">#八不中道</span>
+    <span class="tag">#佛学智慧</span>
+    <span class="tag">#反内耗</span>
+    <span class="tag">#视频笔记</span>
+    <span class="tag">#2027</span>
+  </div>
+</main>
+<div class="toast" id="toast">已复制到剪贴板</div>
+<script>
+  const quotes = [
+    { text: "不生亦不灭，不常亦不断，不一亦不异，不来亦不出。", src: "龙树《中论》归敬偈" },
+    { text: "龙树菩萨造论不是为了赢过别人，他只有一个目的：灭戏论、得寂灭。", src: "中论主旨 · 07:22" },
+    { text: "失去的只是一段因缘的散去，而不是生命的终结。", src: "一、生灭 · 18:11" },
+    { text: "幸福不在下一站，幸福只可能在这一站！", src: "四、来去 · 46:06" },
+    { text: "观生灭不执得失，观常断不陷焦虑，观一异不陷孤立，观来去不陷内耗。", src: "总结心法 · 52:21" }
+  ];
+  let qIdx = 0;
+  function showQuote() {
+    document.getElementById('quoteText').textContent = '“' + quotes[qIdx].text + '”';
+    document.getElementById('quoteSrc').textContent = '—— ' + quotes[qIdx].src + '（' + (qIdx+1) + '/' + quotes.length + '）';
+  }
+  function nextQuote() { qIdx = (qIdx + 1) % quotes.length; showQuote(); }
+  function prevQuote() { qIdx = (qIdx - 1 + quotes.length) % quotes.length; showQuote(); }
+  function copyQuote() {
+    const txt = quotes[qIdx].text;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('已复制金句！'));
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1800);
+  }
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+  function setFont(scale, btn) {
+    document.documentElement.style.setProperty('--font-scale', scale);
+    document.querySelectorAll('.font-group button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    document.getElementById('progressBar').style.width = ((h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100).toFixed(1) + '%';
+  });
+  const LS_KEY = 'nagarjuna_check_v1';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) {}
+  function updateCheck() {
+    const boxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+    let done = 0;
+    boxes.forEach(b => {
+      const l = b.closest('.check-item');
+      if (b.checked) { done++; l.classList.add('done'); } else l.classList.remove('done');
+    });
+    document.getElementById('checkStat').textContent = '今日解缚进度：' + done + ' / ' + boxes.length;
+  }
+  document.querySelectorAll('#checklist input[type="checkbox"]').forEach(b => {
+    if (saved[b.dataset.key]) b.checked = true;
+    b.addEventListener('change', () => {
+      saved[b.dataset.key] = b.checked;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(saved)); } catch (e) {}
+      updateCheck();
+    });
+  });
+  updateCheck();
+
+  const ans = {};
+  document.querySelectorAll('.q-item').forEach(item => {
+    const q = item.dataset.q;
+    item.querySelectorAll('.q-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        item.querySelectorAll('.q-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected'); ans[q] = Number(opt.dataset.score);
+      });
+    });
+  });
+  function calcQuiz() {
+    if (Object.keys(ans).length < 5) { toast('请先答完 5 题'); return; }
+    const s = Object.values(ans).reduce((a, b) => a + b, 0);
+    const box = document.getElementById('quizResult');
+    box.innerHTML = '<strong style="color:var(--gold);">得分：' + s + ' / 5 —— ' + (s === 5 ? '🪷 善哉！已得八不中道解缚钥匙！' : '可再回看四重枷锁对照表，温故知新。') + '</strong>';
+    box.style.display = 'block';
+  }
+
+  const trData = [{"ts": "00:00", "sec": "intro", "text": "大约1800年前,在古印度有人写下了16个字。这16个字里没有神通,没有咒语,没有教人如何求才转运,也没有许诺来世的符报,他甚至没有提出任何一个主张。"}, {"ts": "00:16", "sec": "intro", "text": "可就是这16个字,后来被无数修行人视为打开解脱之门的钥匙。1600年前,一位来自西域龟兹的高僧,在长安的译场里,把它艺成了汉语。"}, {"ts": "00:28", "sec": "intro", "text": "从此,它在这片土地上流传开来,被一代又一代的祖师反复参加讲说祝书。奇怪的是,读过它的人很多,真正读懂的人却很少。有人觉得它像一串绕口令,否定来否定去,什么也没有说。"}, {"ts": "00:45", "sec": "intro", "text": "有人觉得它否定一切,是测头测尾的虚无主义,也有人读了大半辈子,才忽然发现自己半生的烦恼,早已被这16个字,一一说破,这16个字里究竟藏着什么。"}, {"ts": "01:00", "sec": "intro", "text": "要解开这个迷,得先从一个更古老的问题说起。"}, {"ts": "01:04", "sec": "intro", "text": "宇宙从何而来,生命从何而来,死后又往何处去,时间有没有起点,世界有没有镜头,命运是早已注定,还是可以改变。"}, {"ts": "01:16", "sec": "intro", "text": "东方的胜闲在追问,西方的责任也在追问,书越写越后,学派越分越多,争论却从未停歇。"}, {"ts": "01:25", "sec": "intro", "text": "有人说万物背后有一个永恒的本体,有人说一切中规虚无,有人说灵魂永存,有人说死如灯灭,"}, {"ts": "01:34", "sec": "intro", "text": "各职一词,互不相让,3000年的争吵,3000年的内耗,问题出在哪里。"}, {"ts": "01:41", "sec": "intro", "text": "不在于人类不够聪明,而在于所有的思考,从一开始就掉进了同一个陷阱。"}, {"ts": "01:48", "sec": "intro", "text": "这个陷阱是由四个框子搭成的,第一个框子是生与灭,万物究竟是从无中生起,还是本来就有,"}, {"ts": "01:58", "sec": "intro", "text": "最终是彻底消亡,还是永远存在,这是存在论的问题。"}, {"ts": "02:04", "sec": "intro", "text": "第二个框子是常与断,世界是横长不变的,还是差那断灭的。"}, {"ts": "02:11", "sec": "intro", "text": "人死之后是有一个永恒的灵魂演续下去,还是什么都不胜。"}, {"ts": "02:16", "sec": "intro", "text": "这是时间论的问题,第三个框子是一与异,万物是归于同一个本体,还是各自独立,毫不相干。"}, {"ts": "02:26", "sec": "intro", "text": "心语物因与果,我与你,究竟是一还是二。这是关系论的问题。"}, {"ts": "02:33", "sec": "intro", "text": "第四个框子是来与去,事务从哪里来,又往哪里去。"}, {"ts": "02:39", "sec": "intro", "text": "运动的主体是谁,它是否真的从此处走到了比处,这是运动论的问题,存在,时间,关系,运动。"}, {"ts": "02:49", "sec": "intro", "text": "人类对中极问题的一切追问,几乎都逃不出这四个围肚,而那十六个字,恰恰就是冲着这四对概念而来的,它没有站在任何一方。"}, {"ts": "03:00", "sec": "intro", "text": "它不说生对灭错,也不说长征断假,它不和任何人争变,却让所有的争变都失去了立足之地。"}, {"ts": "03:09", "sec": "intro", "text": "就好比两个人在棋盘上撕杀了三千年,有人走过来,没有落下意识,只是轻轻的先翻了棋盘。"}, {"ts": "03:17", "sec": "intro", "text": "它告诉你,问题不在于谁输谁赢,而在于这盘棋本身,就建立在一个虚望的前提之上。"}, {"ts": "03:25", "sec": "intro", "text": "现在,是时候揭开米底了,写下这十六个字的人,就是被后世尊为八宗共组的龙树菩萨。"}, {"ts": "03:33", "sec": "intro", "text": "那位在长安把它一成汉语的高声,就是鸠摩罗什大师,而这十六个字,就藏在中论开篇的归敬偈里,不生亦不灭,不常亦不断,不一亦不异,不来亦不出。"}, {"ts": "03:47", "sec": "intro", "text": "能说是因缘,善灭诸戏论,我击手里佛,诸说中第一,不生不灭,不长不断,不一不一,不来不去。"}, {"ts": "03:58", "sec": "intro", "text": "佛门称之为八不中道,而那盘棋所依赖的虚望前提,有一个名字,叫做自性。"}, {"ts": "04:05", "sec": "intro", "text": "也许你会觉得这是哲学家的事,和自己的财灭游言没有什么关系。"}, {"ts": "04:11", "sec": "intro", "text": "其实关系太大了,我们生活中绝大部分的焦虑与痛苦,并不是因为外面的世界太复杂,而是因为我们的心,被这四对概念牢牢的捆住了。"}, {"ts": "04:23", "sec": "intro", "text": "得到了,就怕失去,这是生灭的枷锁,青春失去,就恐慌衰老,这是常断的枷锁,和别人不一样,就觉得孤单,和别人一样又觉得窒息,这是一异的枷锁。"}, {"ts": "04:40", "sec": "intro", "text": "总觉得幸福在下一站,一生都在路上奔忙。这是来去的枷锁,八不中道,不是冷冰冰的逻辑游戏,它是一把钥匙专门用来打开这四重枷锁。"}, {"ts": "04:52", "sec": "intro", "text": "如果这期内容让你心有所动,欢迎随喜不施打上支持,佛说不施有三种,才是法师无未施。"}, {"ts": "05:00", "sec": "intro", "text": "你的一份心意,能让这份法不施走的更远,让更多人听闻政法。"}, {"ts": "05:06", "sec": "intro", "text": "这份功德,回向给你,也回向给你所爱的人。好,让我们放慢呼吸,静下心来,从头说起。"}, {"ts": "05:15", "sec": "bg", "text": "要独懂这十六个字,先要回到龙树菩萨所处的那个时代。"}, {"ts": "05:20", "sec": "bg", "text": "龙树菩萨大约生活在公元二三世纪的印度,那是一个思想极其凡胜的年代,也是一个争论极其激烈的年代。"}, {"ts": "05:30", "sec": "bg", "text": "菩萨门的责任讲反尾一如,讲一个横长不变的宇宙本体,树菩萨讲自性与神我,说万物由根本自性转变而出,胜论派讲时,得,夜等饭愁,说世界由不可再分的极为构成。"}, {"ts": "05:46", "sec": "bg", "text": "就连佛门内部,不派佛教的一些论施,也开始把佛陀所说的法。"}, {"ts": "05:52", "sec": "bg", "text": "一一抛西成有实体的单位,主张三世时有,法体横有,表面上看,各家观点不同,真的不可开胶,可龙树菩萨看到了他们共同的根,这个根叫做自性见。"}, {"ts": "06:07", "sec": "bg", "text": "什么是自性,自性就是不依赖任何因缘,自己决定自己,横长独立存在的那个绝对本质。"}, {"ts": "06:16", "sec": "bg", "text": "人们总以为,桌子有桌子的自性,我有我的自性,善有善的自性,饿有饿的自性。"}, {"ts": "06:24", "sec": "bg", "text": "每样东西里面都藏着一个应邦邦的何,不变不坏,独立自存。"}, {"ts": "06:30", "sec": "bg", "text": "这种执着不止哲学家才有,他深深扎根在每一个繁富的心里,我们说我就是这样的人,说他就是那种人,说这件事永远不可原谅。"}, {"ts": "06:42", "sec": "bg", "text": "其实都是在给人,给是贴上一个固定不变的标签,可佛陀早就开始过,诸法因缘声,诸法因缘灭,凡是依靠因缘而生的,就不可能有独立不变的自性。"}, {"ts": "06:56", "sec": "bg", "text": "既然要依靠条件,就不是自己决定自己,既然随着条件而变化,就不是横长不变。"}, {"ts": "07:03", "sec": "bg", "text": "所以,缘起就意味着无自性,无自性就是空。"}, {"ts": "07:08", "sec": "bg", "text": "印度中官学派最重要的注视家越成论师,在明诀论中把这一点说得非常清楚。"}, {"ts": "07:15", "sec": "bg", "text": "他指出八部缘起是整个中论的主题,而灭戏论技故之灭盘则是龙树转写中论的目的。"}, {"ts": "07:22", "sec": "bg", "text": "请记住这句话,龙树菩萨造论不是为了在辩论场上赢过别人,他只有一个目的,灭戏论得寂灭。"}, {"ts": "07:31", "sec": "bg", "text": "那么,论论究竟是什么?"}, {"ts": "07:34", "sec": "bg", "text": "论这个词,在范余里的本意,是扩散,反演。"}, {"ts": "07:39", "sec": "bg", "text": "我们的心,一旦执取了自性,就会不停地生出概念。"}, {"ts": "07:44", "sec": "bg", "text": "概念生出概念,语言缠绕语言。"}, {"ts": "07:47", "sec": "bg", "text": "一个念头起来,说这是我的,于是就有了我的房子,我的名誉,我的孩子,我的委屈。"}, {"ts": "07:55", "sec": "bg", "text": "一个概念生出十个概念,十个概念支撑一张网,最后人就被困在自己亲手支撑的网里动摊不得。"}, {"ts": "08:03", "sec": "bg", "text": "这就是戏论,它不是游戏的戏,而是虚望分别概念反演的意思。"}, {"ts": "08:09", "sec": "bg", "text": "人被语言奴役,被概念绑架,却还以为自己在思考。"}, {"ts": "08:14", "sec": "bg", "text": "中国三论中的极大承者,极藏大师,在中官论树里也说,以不偏在二边,故称中道,中道,极不生不灭等八部一爷。"}, {"ts": "08:25", "sec": "bg", "text": "不偏二边,就是中道,生是一边,灭是一边,常是一边,断是一边,一是一边,一是一边,一是一边,来是一边,去是一边。"}, {"ts": "08:37", "sec": "bg", "text": "八,不就是把这八种边见,一扫而空。"}, {"ts": "08:41", "sec": "bg", "text": "说到这里,还要提到二地,佛陀说法,一二地而说,一是世俗地,一是生一地,在世俗地上,有生有灭,有来有趣,有你有我,"}, {"ts": "08:53", "sec": "bg", "text": "英国历然,一丝不乱,在生意地上,一切法无自性,本性空气,远离一切戏论。"}, {"ts": "09:01", "sec": "bg", "text": "龙树菩萨从不否认我们日常所见的现象,他所破迟的,只是我们强加在现象之上的那一层自性之卓。"}, {"ts": "09:10", "sec": "bg", "text": "所以,古来讲中官的人,常说一句话,只怕不破自性,不怕不元容。"}, {"ts": "09:17", "sec": "bg", "text": "很多人学佛,一开始就讲元容,讲一切都好,讲随原自在,可是心里那个应帮帮的我直还在,那些绝对话的设定还在,这样的元容,不过是一层薄薄的唐医,一碰就碎。"}, {"ts": "09:33", "sec": "bg", "text": "真正的自在,必须先经过破,破掉心中那个自以为是的实体,破掉那些自己给自己设下的牢笼。"}, {"ts": "09:41", "sec": "bg", "text": "破的干净才谈得上自由。"}, {"ts": "09:44", "sec": "s1", "text": "龙树菩萨是怎样一层一层的破的,我们就从第一对否定,生与灭开始看起。"}, {"ts": "09:52", "sec": "s1", "text": "生与灭是人类最原始的一对概念,一个阴儿刮刮最低,我们说这是生,一位老人安然离世,我们说这是滅,一颗树抽出心涯是生,一颗树空为倒下是滅。"}, {"ts": "10:08", "sec": "s1", "text": "在我们的常识里,事物好像是从无中平空生起,存在一段时间,然后彻底消失,归于虚无,这个看法太自然了,自然到我们从来没有怀疑过它。"}, {"ts": "10:21", "sec": "s1", "text": "可是,正是这个看法,种下了一切苦的种子,因为认为有真实的生,就会对生产生贪爱,想要得到,想要拥有,想要留住。"}, {"ts": "10:33", "sec": "s1", "text": "因为认为有真实的灭,就会对灭产生恐惧,害怕失去,害怕消亡,害怕一切化为污油。"}, {"ts": "10:41", "sec": "s1", "text": "贪爱于恐惧,就像两根绳子,一头记着我们的心,一头记着这个无常的世界,世界一动,心就被扯得生疼。"}, {"ts": "10:51", "sec": "s1", "text": "龙树菩萨在中论的第一品,观因缘品中,用一手偈颂,把生这个概念彻底拆开了,诸法不自生,一不从他生,不共不无因,是故之无生。"}, {"ts": "11:05", "sec": "s1", "text": "这手机,被称为四句不生计,他的推理,严密的像一张网,没有一丝缝细,我们一句一句来看。"}, {"ts": "11:14", "sec": "s1", "text": "第一句不自生,如果说一样东西是自己生出自己的,那他在生之前就必须已经存在,既然已经存在了,又何必再生一次。"}, {"ts": "11:26", "sec": "s1", "text": "已经有的东西,再生一次就成了一法有两个字体,这在道理上是讲不通的。"}, {"ts": "11:33", "sec": "s1", "text": "如果说他在生之前并不存在,那么一个根本不存在的东西,也就无法生出自己,所以自生不能成立,第二句不他生,既然不是自己生,那是不是有别的东西生出来的?"}, {"ts": "11:47", "sec": "s1", "text": "比如种子生出牙,父母生出孩子。龙树菩萨说,自性上起不可得,他信又从何而来。"}, {"ts": "11:56", "sec": "s1", "text": "所谓的他,只是相对于自而言的,离开了自,就无所谓他。"}, {"ts": "12:02", "sec": "s1", "text": "如果万物都没有自性,那么那个所谓的他,同样没有自性,一个没有自性的他,凭什么去生出一个有自性的国,再往生出想,如果假合以是绝对不同的两个实体,彼此毫无关联,那假既然能生已,为什么不能生病,不能生丁?"}, {"ts": "12:22", "sec": "s1", "text": "火能生热,为什么不能生冷?绝对的他,与国之间没有任何内在的联系,生的关系就无从建立。"}, {"ts": "12:31", "sec": "s1", "text": "所以他生也不能成立,第三句不共生,既然自己不能生,别人也不能生,那自己和别人合在一起总能生了吧?"}, {"ts": "12:43", "sec": "s1", "text": "龙树菩萨说,不能,就像一粒沙子炸不出油,两粒沙子合在一起,同样炸不出油。"}, {"ts": "12:51", "sec": "s1", "text": "一百粒,一千粒,堆成一座沙山,也炸不出一滴油来。"}, {"ts": "12:56", "sec": "s1", "text": "自生的过失和他生的过失合在一起,只会是两种过失相家,而不会变成正确,所以共生也不能成立。"}, {"ts": "13:06", "sec": "s1", "text": "第四句不无因生,那么是不是事物根本不需要原因,就那样自然而然地冒了出来,如果没有原因也能生,那世界就彻底乱套了。"}, {"ts": "13:17", "sec": "s1", "text": "一切时,一切处,都可以随机生出一切东西,石头里可以长出联花,虚空中可以掉下黄金,重刮可以得斗,造恶可以得善。"}, {"ts": "13:29", "sec": "s1", "text": "英国的秩序当然无存,可我们看到的世界并不是这样,重刮得刮,重斗得斗,英国历然,思好不爽。"}, {"ts": "13:39", "sec": "s1", "text": "所以无因生更不能成立,自生他生共生无因生,这四种可能已经穷盡了一切生的方式。"}, {"ts": "13:48", "sec": "s1", "text": "四种都不成立,于是龙树菩萨说是故之无生。"}, {"ts": "13:53", "sec": "s1", "text": "这里要特别留意,龙树菩萨说的无生不是说我们眼前什么都没有发生。"}, {"ts": "14:00", "sec": "s1", "text": "花依然在开,孩子依然在出生,日子依然在一天天过去,他否定的是有自性的生,是那种从无道有,实实在在独立不一的生。"}, {"ts": "14:12", "sec": "s1", "text": "现象的显现从来不是一个实体凭空冒了出来,而是种种因缘合合,暂时呈现出这样一个样子。"}, {"ts": "14:21", "sec": "s1", "text": "那么灭又如何?既然没有自性的生,又哪里会有自性的灭?"}, {"ts": "14:27", "sec": "s1", "text": "一个本来就没有实体的东西,也就弹不上实体的肖亡。"}, {"ts": "14:32", "sec": "s1", "text": "因缘聚合,显现为有,因缘离散不再显现,仅此而已,就像天上的云。"}, {"ts": "14:40", "sec": "s1", "text": "水气预冷,凝结成云,风一吹,云散了,化作雨水,落进江河,又争疼为水气。"}, {"ts": "14:49", "sec": "s1", "text": "我们很难说清,云在哪一刻真正生了,又在哪一刻真正灭了?"}, {"ts": "14:55", "sec": "s1", "text": "他从来没有一个独立的自体,只是因缘在流转,这就是存在论上的中道,不生不是断灭,不灭不是长住,而是在因缘的聚散之中,照见一切本来如实的空性。"}, {"ts": "15:09", "sec": "s1", "text": "道理说到这里,也许你会觉得有些选,其实一点也不选,他就藏在我们每一天的德语失礼。"}, {"ts": "15:17", "sec": "s1", "text": "我们这一生,几乎都在计算得失,生殖了,觉得得到了,加心了,觉得得到了,买了房子,结了婚,有了孩子,觉得人生又多了一份拥有。"}, {"ts": "15:30", "sec": "s1", "text": "被裁员了,觉得失去了,生病了,觉得失去了,亲人离开,感情破裂,觉得生命被生生挖走了一块。"}, {"ts": "15:40", "sec": "s1", "text": "我们把得道看成绝对的生,把失去看成绝对的灭,于是得道的时候,欣喜若狂,失去的时候痛不欲生,心就像一只钟摆,在两端之间来回撞击,没有一刻安宁。"}, {"ts": "15:55", "sec": "s1", "text": "逢法里说,这叫八风,立摔毁于称极苦乐,八风一吹,反覆的心就冬岛西歪,可是我们很少认真想过,自己所拥有的东西,究竟是不是真的属于自己。"}, {"ts": "16:10", "sec": "s1", "text": "九魔罗石大师在驻维摩洁精中,有一段话说的极其透彻,第五场主,强者得知,深意无主,随事而变,聚散随缘,不得自在野。"}, {"ts": "16:23", "sec": "s1", "text": "大地没有永远的主人,今天是你的田,明天是他的地,千百年来这片土地换过无数个主人,可土地本身从来没有属于过谁。"}, {"ts": "16:35", "sec": "s1", "text": "身体也是如此,你说这个身体是我的,可他会饿,会病,会老,会死,从来不听你的指挥。"}, {"ts": "16:44", "sec": "s1", "text": "他随着因缘变化,聚散随缘,你做不了他的主,连这句身体都不真正属于你,更何况身外的财富,名为与关系。"}, {"ts": "16:55", "sec": "s1", "text": "这些东西从来不是独立故有的实体,他们只是许多条件暂时交织在一起,所呈现出来的一个假象。"}, {"ts": "17:04", "sec": "s1", "text": "你的财富依赖于经济的环境,市场的起伏,他人的合作,自己的努力,还有无数你看不见的因缘。"}, {"ts": "17:13", "sec": "s1", "text": "你的名位依赖于机构的存在,他人的认可,时代的需要,你的健康依赖于隐时,作息,遗传,环境,乃至每一口空气,每一滴水,任何一个条件变了,这个假象就会随之改变。"}, {"ts": "17:29", "sec": "s1", "text": "明白了这一点,就明白了无声,没有绝对的得道。因为本来就没有一个有自性的东西,为你生出来,为你具为己有。"}, {"ts": "17:40", "sec": "s1", "text": "也就没有绝对的失去,因为本来就没有一个有自性的东西,被灭掉,被从你手中躲走。有的只是因缘的来来去去。"}, {"ts": "17:50", "sec": "s1", "text": "这不是叫你消息,恰恰相反,一个明白无声之理的人,在繁华的时候不会傲满,因为他知道这些都是因缘所成,并非自己天生就该拥有,他会感恩,会珍惜,会把福报回馈给更多的人,在低谷的时候,他也不会决望。"}, {"ts": "18:11", "sec": "s1", "text": "因为他知道失去的只是一段因缘的散去,而不是生命的终结,因缘能散也就能据,只要善音还在播种,新的因缘终会成熟。"}, {"ts": "18:23", "sec": "s1", "text": "在网身处说,龙树菩萨在中论观涅槃品中有一首今天动地的偈颂,叶盘之时计,急于事坚记,如是二记者,无毫厘差别。"}, {"ts": "18:36", "sec": "s1", "text": "印顺法是在讲记中特别强调这一点,叶盘不在事坚之外,不是要离开这个充满生灭的世界,跑到另一个不生不灭的地方去。"}, {"ts": "18:47", "sec": "s1", "text": "生灭的事坚,当体就是无声的,看破了生灭的自性,生灭的当下就是寄灭,这正是佛法最慈悲的地方,他不要求你逃离生活,他只请你换一双眼睛去看生活。"}, {"ts": "19:02", "sec": "s2", "text": "同样是失业,执着的人看到的是天塌了,绝物的人看到的是一段因缘的结束,也是另一段因缘的开始。"}, {"ts": "19:11", "sec": "s2", "text": "同样是衰老,执着的人看到的是自己在一点点消失,绝物的人看到的是生命如实的展现着他的无常,就像四季流转,春花秋月各有其美,甚至面对死亡,也是如此。"}, {"ts": "19:27", "sec": "s2", "text": "如果真有一个实实在在的我被生了出来,那么这个我的死亡,确实是最大的恐怖。"}, {"ts": "19:33", "sec": "s2", "text": "可如果这个我,本来就是无运合合的假名,本来无声,又哪里有一个真实的死。"}, {"ts": "19:40", "sec": "s2", "text": "放下对生的贪卓,也就放下了对灭的恐惧,这一份坦然,便是无声罚人最初的滋味。"}, {"ts": "19:48", "sec": "s2", "text": "而当我们放下了对生灭的指着,紧接着,就会撞上另一个更隐秘,更连长的困扰。"}, {"ts": "19:56", "sec": "s2", "text": "那就是时间,时间是人类最古老的媒体之一,也是最深的焦虑来源。"}, {"ts": "20:03", "sec": "s2", "text": "在时间面前,人心总是走向两个极端。"}, {"ts": "20:07", "sec": "s2", "text": "一个极端,叫做常见,常见的人,可望永恒。"}, {"ts": "20:12", "sec": "s2", "text": "希望青春永住,希望爱情天长地久,希望财富世代相传,"}, {"ts": "20:18", "sec": "s2", "text": "希望有一个不变的灵魂,在死后依然延续下去。"}, {"ts": "20:22", "sec": "s2", "text": "他们把生命看成一块横长不变的石头,任平风吹雨打,本质始终如意。"}, {"ts": "20:29", "sec": "s2", "text": "另一个极端,叫做断剑,断剑的人走向虚无,觉得人死如灯灭,一切中将归零,"}, {"ts": "20:37", "sec": "s2", "text": "既然最后什么都不胜,那么善恶有什么意义,努力有什么意义,活着又有什么意义。"}, {"ts": "20:44", "sec": "s2", "text": "这种想法表面上看很清醒,很理性,骨子里确实对生命最深的决望,"}, {"ts": "20:51", "sec": "s2", "text": "常见让人执着,断剑让人腿费,一个抓的太紧,一个放的太空。"}, {"ts": "20:57", "sec": "s2", "text": "其实,这两种剑劫,常常在同一个人心里交替出现。"}, {"ts": "21:02", "sec": "s2", "text": "顺劲的时候,以为好日子会一直持续下去,这是常见。"}, {"ts": "21:07", "sec": "s2", "text": "逆境的时候又觉得一切都完了,再也好不起来,这是断剑。"}, {"ts": "21:13", "sec": "s2", "text": "心就在这两极之间摇摆,始终找不到一个安稳的落脚处,"}, {"ts": "21:18", "sec": "s2", "text": "佛陀在世的时候,就对这两种剑劫,做了明确的破尺。"}, {"ts": "21:23", "sec": "s2", "text": "咋阿寒京地三百京中,佛陀说,自作自觉,则多常见,他做他觉,则多断剑。"}, {"ts": "21:31", "sec": "s2", "text": "离此二边,处于中道而说法,所谓此有故笔有,此起故笔起。"}, {"ts": "21:38", "sec": "s2", "text": "这段精闻的意思是,如果认为造业的人和受报的人,是同一个横长不变的实体,就落入了常见。"}, {"ts": "21:46", "sec": "s2", "text": "如果认为造业的人和受报的人是完全不相干的两个人,就落入了断剑。"}, {"ts": "21:53", "sec": "s2", "text": "佛陀不落两边,他说的是元起,此有故笔有,此起故笔起。"}, {"ts": "22:00", "sec": "s2", "text": "龙树菩萨在中论观有无品中,把这个道理说得更加精练,定有则这常,定无则这断,事故有制者,不因这有无。"}, {"ts": "22:11", "sec": "s2", "text": "如果认定事物是决定石有的,就会执着于常,如果认定事物是决定虚无的,就会执着于断。"}, {"ts": "22:19", "sec": "s2", "text": "真正有智慧的人,既不执着有,也不执着无,那么不长不断,到底是怎样一种状态。"}, {"ts": "22:27", "sec": "s2", "text": "青目论师在住世中论的时候,用了一个非常普肃的比喻,一粒稻谷,埋进泥土里。"}, {"ts": "22:35", "sec": "s2", "text": "慢慢的古种变坏了,腐烂了,从中蒙发出一株嫩牙。古种坏了,所以不长。"}, {"ts": "22:43", "sec": "s2", "text": "如果古种横长不变,永远保持着古种的样子,那他就永远长不出牙来。"}, {"ts": "22:49", "sec": "s2", "text": "牙长出来了,所以不断。"}, {"ts": "22:52", "sec": "s2", "text": "如果古种坏了以后,就彻底断灭,什么都没有留下。那这朱牙又从何而来。"}, {"ts": "22:59", "sec": "s2", "text": "种子没有永恒的保留下来,生命却也没有就此断绝。"}, {"ts": "23:03", "sec": "s2", "text": "它换了一种形态,继续流转,这就是英国相续。"}, {"ts": "23:07", "sec": "s2", "text": "印顺法师讲中官时也一再提醒,英国相续不是有一个不变的东西,从过去搬到了未来,"}, {"ts": "23:15", "sec": "s2", "text": "也不是前一刻与后一刻毫无关联。前面后生灭,不是断生不是长。"}, {"ts": "23:21", "sec": "s2", "text": "这才是缘起的相续,再往深处推一步,龙树菩萨还要追问,时间本身究竟是什么。"}, {"ts": "23:29", "sec": "s2", "text": "我们总以为,时间是一条独立存在的长河,从过去流向未来,万物都漂浮在这条河上,深不有己。"}, {"ts": "23:39", "sec": "s2", "text": "可是在中论观时品中,龙树菩萨说,因物故有时,离物何有时,物上无所有,何况当有时,"}, {"ts": "23:49", "sec": "s2", "text": "时间不能脱离事物而独立存在,正因为有了事物的变化,花开了又泄,太阳生起又落下,心念生起又消失,"}, {"ts": "23:59", "sec": "s2", "text": "我们才在这些变化之上,安立了一个叫做时间的概念。离开了事物的变化,根本无从说时间,"}, {"ts": "24:08", "sec": "s2", "text": "在一个没有任何东西变动的地方,时间无处安生,而事物本身上起是缘起无自性的。"}, {"ts": "24:17", "sec": "s2", "text": "连事物都没有实体,那么衣服在事物之上的时间也就不可能有实体。"}, {"ts": "24:23", "sec": "s2", "text": "所以,时间是假力的,佛法讲诸行无常,正是从这里说起。"}, {"ts": "24:30", "sec": "s2", "text": "无常不是说世界在一刻不停的毁坏,而是说一切都在因缘中相续变化,没有一个宁故不动的时刻可以被抓住,"}, {"ts": "24:40", "sec": "s2", "text": "它是一个有用的概念,帮助我们约定计划,沟通,"}, {"ts": "24:45", "sec": "s2", "text": "可它不是一个独立的绝对的,沉沉压在我们头顶的时在。"}, {"ts": "24:50", "sec": "s2", "text": "这个道理听起来离生活很远,其实它恰恰集中了现代人最深的一种病,"}, {"ts": "24:57", "sec": "s2", "text": "现代人大多活在时间的加奉里,一边是死死抓住不放的过去,"}, {"ts": "25:04", "sec": "s2", "text": "一次失败的经历,一段破碎的感情,一句商人的话,一个错过的机会,很多人一想起来,心就糾紧了,"}, {"ts": "25:13", "sec": "s2", "text": "十年了,二十年了,那个画面还在脑海里一变一变的重播,"}, {"ts": "25:18", "sec": "s2", "text": "他们觉得那件事定义了自己,我就是一个失败的人,我就是一个不被爱的人,"}, {"ts": "25:24", "sec": "s2", "text": "我就是一个运气不好的人。"}, {"ts": "25:26", "sec": "s2", "text": "这是常见在做碎,把过去的某一刻,寧故成了永恒的自我,"}, {"ts": "25:32", "sec": "s2", "text": "另一边是对未来深深的恐惧与空虚。"}, {"ts": "25:36", "sec": "s2", "text": "30岁了,还没有成家,40岁了,事业还没有起色,50岁了,身体开始走下坡路,"}, {"ts": "25:45", "sec": "s2", "text": "看着时间一年一年的流氏,心里勇气一种巨大的无力感,"}, {"ts": "25:50", "sec": "s2", "text": "好像一切都来不及了,好像人生注定就这样了,再努力也没有用了。"}, {"ts": "25:57", "sec": "s2", "text": "这是断剑在做碎,把未来看成了一片断灭的荒源,"}, {"ts": "26:01", "sec": "s2", "text": "龙树菩萨在中论观本际品中说,"}, {"ts": "26:05", "sec": "s2", "text": "大胜之所说,本记不可得,生死无忧史,一副无忧中,"}, {"ts": "26:11", "sec": "s2", "text": "本记就是最初的那个起点,佛陀说,生死流转,"}, {"ts": "26:16", "sec": "s2", "text": "找不到一个最初的开始,也找不到一个最后的终结,"}, {"ts": "26:20", "sec": "s2", "text": "接着,龙树菩萨又说,若使出后共事,"}, {"ts": "26:24", "sec": "s2", "text": "接不然者和故而戏论,未有生老死,"}, {"ts": "26:28", "sec": "s2", "text": "既然开始,结束,中间都无法成立,"}, {"ts": "26:32", "sec": "s2", "text": "那么执着有一个实实在在的生,老,死,本身就是一种戏论。"}, {"ts": "26:38", "sec": "s2", "text": "这两手机,放进我们的生活里,就是一技对正的良要。"}, {"ts": "26:43", "sec": "s2", "text": "首先,拒绝永恒江话的自我设定,"}, {"ts": "26:47", "sec": "s2", "text": "你过去的失败,不是你的本质,"}, {"ts": "26:51", "sec": "s2", "text": "它只是某一段因缘的显现,那时的条件,那时的心境,"}, {"ts": "26:56", "sec": "s2", "text": "那时的能力,共同造就了那个结果,可能一些条件早已经变了,"}, {"ts": "27:01", "sec": "s2", "text": "你不是一个失败的人,你只是曾经经历过一次失败。"}, {"ts": "27:06", "sec": "s2", "text": "这就是不长,没有一个固定不变的你,"}, {"ts": "27:09", "sec": "s2", "text": "被永远定在过去的某个时刻。"}, {"ts": "27:12", "sec": "s2", "text": "音影不会永远隆照着你,因为根本就没有一个永恒的你,"}, {"ts": "27:16", "sec": "s2", "text": "可以被永远隆照。"}, {"ts": "27:18", "sec": "s2", "text": "其次,拒绝绝望断灭的放弃心态,"}, {"ts": "27:22", "sec": "s2", "text": "正因为不长,所以才有改变的可能,"}, {"ts": "27:25", "sec": "s2", "text": "正因为不断,所以你当下的每一分努力都不会白费。"}, {"ts": "27:29", "sec": "s2", "text": "你今天读的一页书,今天生起的一个善念,"}, {"ts": "27:33", "sec": "s2", "text": "今天对家人说的一句温柔的话,"}, {"ts": "27:36", "sec": "s2", "text": "今天在工作上多用的一份心,这些看起来都很微小,"}, {"ts": "27:40", "sec": "s2", "text": "可他们都是因,因果相蓄,思好不爽,"}, {"ts": "27:44", "sec": "s2", "text": "他们会在下一刻,下一天,下一年,"}, {"ts": "27:48", "sec": "s2", "text": "结出属于他们的果,这就是不断。"}, {"ts": "27:51", "sec": "s2", "text": "善因不会评空消失,努力不会归零。"}, {"ts": "27:55", "sec": "s2", "text": "古人说,莫以善小而不为,"}, {"ts": "27:58", "sec": "s2", "text": "小小的善因,看似微不足道,可在因果相蓄的长合理,"}, {"ts": "28:03", "sec": "s2", "text": "他从来不会走失。"}, {"ts": "28:05", "sec": "s2", "text": "佛法讲改运,讲休心,从来不是靠求神拜佛,"}, {"ts": "28:09", "sec": "s2", "text": "而是靠这个因果相蓄的道理。"}, {"ts": "28:12", "sec": "s2", "text": "命运不是一块凝固的石头,而是一条流动的盒,"}, {"ts": "28:16", "sec": "s2", "text": "你此刻往合理投入什么,和水就会带着什么,"}, {"ts": "28:20", "sec": "s2", "text": "流向远方。"}, {"ts": "28:22", "sec": "s2", "text": "最后不被时间的换向所果斜,社会上有一支无形的钟表,"}, {"ts": "28:27", "sec": "s2", "text": "多少岁该毕业,多少岁该结婚,多少岁该买房,"}, {"ts": "28:31", "sec": "s2", "text": "多少岁该有所成就。"}, {"ts": "28:34", "sec": "s2", "text": "很多人被这支中表追着跑,"}, {"ts": "28:36", "sec": "s2", "text": "一旦落后半步,就焦虑万分。"}, {"ts": "28:39", "sec": "s2", "text": "可时间本身就是因缘推移的假例,"}, {"ts": "28:42", "sec": "s2", "text": "每个人的因缘都不同,每一朵花开的时节也不同,"}, {"ts": "28:46", "sec": "s2", "text": "有的花开在春天,有的花开在深秋,"}, {"ts": "28:50", "sec": "s2", "text": "有的花在寒冬里静静战放,"}, {"ts": "28:52", "sec": "s2", "text": "你不必拿别人的季节来衡量自己的花期,"}, {"ts": "28:56", "sec": "s2", "text": "有人年少成名,有人大气晚成,"}, {"ts": "28:59", "sec": "s2", "text": "有人20岁就找到了方向,"}, {"ts": "29:02", "sec": "s2", "text": "有人50岁才真正开始生活,"}, {"ts": "29:04", "sec": "s2", "text": "因缘成熟的时节各有不同,"}, {"ts": "29:07", "sec": "s2", "text": "却没有早晚高下之分,"}, {"ts": "29:09", "sec": "s2", "text": "不长让你放下过去,"}, {"ts": "29:12", "sec": "s2", "text": "不断让你珍惜当下,"}, {"ts": "29:14", "sec": "s2", "text": "金刚经说过去心不可得,"}, {"ts": "29:17", "sec": "s2", "text": "现在心不可得,未来心不可得,"}, {"ts": "29:20", "sec": "s2", "text": "这句话不是叫你什么都不想,"}, {"ts": "29:23", "sec": "s2", "text": "而是叫你不再被三世的望念所绑架,"}, {"ts": "29:26", "sec": "s2", "text": "当下这一念刚刚静静,轻轻明明,"}, {"ts": "29:29", "sec": "s2", "text": "这就够了。"}, {"ts": "29:30", "sec": "s2", "text": "时间的指着放下了,"}, {"ts": "29:32", "sec": "s2", "text": "我们再来看一看人与人之间,"}, {"ts": "29:34", "sec": "s2", "text": "我与世界之间那一层更微妙的纠缠,"}, {"ts": "29:37", "sec": "s2", "text": "一与一讲的是关系,"}, {"ts": "29:40", "sec": "s2", "text": "时间万物都处在关系之中,"}, {"ts": "29:43", "sec": "s2", "text": "因与果的关系,心与物的关系,"}, {"ts": "29:46", "sec": "s2", "text": "部分与整体的关系,我与你的关系,"}, {"ts": "29:50", "sec": "s2", "text": "而人在思考关系的时候,"}, {"ts": "29:52", "sec": "s2", "text": "同样会落入两个极端,"}, {"ts": "29:54", "sec": "s2", "text": "一个极端是指着与一,"}, {"ts": "29:57", "sec": "s2", "text": "认为万物在本质上是同意的,"}, {"ts": "30:00", "sec": "s2", "text": "在哲学上有人主张宇宙只有一个本体,"}, {"ts": "30:04", "sec": "s2", "text": "万物都只是他的显现。"}, {"ts": "30:06", "sec": "s2", "text": "在生活中,这种执着表现为强求一致,"}, {"ts": "30:10", "sec": "s2", "text": "要别人和自己想的一样,"}, {"ts": "30:12", "sec": "s2", "text": "做的一样,活的一样,"}, {"ts": "30:14", "sec": "s2", "text": "不允许差异存在,抹杀个性,"}, {"ts": "30:17", "sec": "s2", "text": "最终走向控制。"}, {"ts": "30:19", "sec": "s2", "text": "另一个极端是指着与一,"}, {"ts": "30:21", "sec": "s2", "text": "认为万物在本质上彼此独立,"}, {"ts": "30:24", "sec": "s2", "text": "竟然不同,在哲学上有人主张世界"}, {"ts": "30:27", "sec": "s2", "text": "由无数个互不相干的实体拼湊而成。"}, {"ts": "30:31", "sec": "s2", "text": "在生活中,这种指着表现为孤立与对立,"}, {"ts": "30:34", "sec": "s2", "text": "非黑几百,非敌极有,"}, {"ts": "30:37", "sec": "s2", "text": "我是我,你是你,"}, {"ts": "30:39", "sec": "s2", "text": "我们之间毫无关系,甚至是不两例。"}, {"ts": "30:42", "sec": "s3", "text": "龙树菩萨用不一不一,"}, {"ts": "30:44", "sec": "s3", "text": "同时破迟了这两种极端,"}, {"ts": "30:46", "sec": "s3", "text": "这两种极端,看起来方向相反,"}, {"ts": "30:49", "sec": "s3", "text": "根本确实同一个,"}, {"ts": "30:51", "sec": "s3", "text": "指着与一,是把万物捏成一个有自性的整体。"}, {"ts": "30:55", "sec": "s3", "text": "直着于一,是把万物切成无数个有自性的碎片,"}, {"ts": "30:59", "sec": "s3", "text": "无论是整体还是碎片,"}, {"ts": "31:01", "sec": "s3", "text": "只要认定它有自性,就逃不出戏论的网。"}, {"ts": "31:05", "sec": "s3", "text": "青目论师在注视中,"}, {"ts": "31:07", "sec": "s3", "text": "依然用古种与古牙的比喻,"}, {"ts": "31:09", "sec": "s3", "text": "把这个道理讲得通俗一懂,"}, {"ts": "31:11", "sec": "s3", "text": "关于不一,青目论师说,"}, {"ts": "31:14", "sec": "s3", "text": "如古不作牙,牙不作古,"}, {"ts": "31:16", "sec": "s3", "text": "若古作牙,牙作古者,因是一而时不而,"}, {"ts": "31:20", "sec": "s3", "text": "是故不一,古种就是古种,"}, {"ts": "31:23", "sec": "s3", "text": "牙就是牙,古种不是牙,牙也不是古种,"}, {"ts": "31:27", "sec": "s3", "text": "如果他们完全是同一个东西,"}, {"ts": "31:29", "sec": "s3", "text": "那古种就是牙,牙就是古种,"}, {"ts": "31:32", "sec": "s3", "text": "两者没有任何分别,"}, {"ts": "31:34", "sec": "s3", "text": "可事实上,我们分明能分辨出哪个是种子,"}, {"ts": "31:38", "sec": "s3", "text": "哪个是内牙,所以他们不是一,"}, {"ts": "31:41", "sec": "s3", "text": "关于不一,青目论师说,"}, {"ts": "31:44", "sec": "s3", "text": "若一者,何故分别古牙,古精,古叶,"}, {"ts": "31:48", "sec": "s3", "text": "不说数牙,数精,数叶,是故不一,"}, {"ts": "31:52", "sec": "s3", "text": "如果古种和牙是完全不相干的两个东西,"}, {"ts": "31:56", "sec": "s3", "text": "那我们就没有理由把这猪牙叫做古牙,"}, {"ts": "31:59", "sec": "s3", "text": "把这根精叫做古精,"}, {"ts": "32:01", "sec": "s3", "text": "把这片叶叫做古叶,而不叫做数牙,"}, {"ts": "32:04", "sec": "s3", "text": "数精,数叶,正因为他们之间有着内在的联系,"}, {"ts": "32:08", "sec": "s3", "text": "有着相序的因缘,所以他们不是一,"}, {"ts": "32:12", "sec": "s3", "text": "这两段话背后有着非常严密的邏輯,"}, {"ts": "32:15", "sec": "s3", "text": "我们来推一推,"}, {"ts": "32:17", "sec": "s3", "text": "如果音与果完全是一,"}, {"ts": "32:19", "sec": "s3", "text": "那么父亲就是儿子,种子就是果实,"}, {"ts": "32:23", "sec": "s3", "text": "原因就是结果,既然音就是果,果就是音,"}, {"ts": "32:27", "sec": "s3", "text": "那从音到果的变化过程就根本不存在,"}, {"ts": "32:31", "sec": "s3", "text": "没有变化,没有成长,没有生灭,"}, {"ts": "32:34", "sec": "s3", "text": "一切运动与修行也就失去了意义,"}, {"ts": "32:37", "sec": "s3", "text": "一个人永远是现在的样子,"}, {"ts": "32:39", "sec": "s3", "text": "反覆永远是反覆,永远不可能成佛,"}, {"ts": "32:43", "sec": "s3", "text": "如果音与果绝对是一,"}, {"ts": "32:45", "sec": "s3", "text": "那么牙与古种的关系,"}, {"ts": "32:47", "sec": "s3", "text": "就和牙与一块石头的关系一模一样,"}, {"ts": "32:50", "sec": "s3", "text": "都是毫不相干的两样东西,"}, {"ts": "32:52", "sec": "s3", "text": "那样一来,古种能长出古牙而石头不能,"}, {"ts": "32:56", "sec": "s3", "text": "种善音得善果而不得恶果,"}, {"ts": "32:59", "sec": "s3", "text": "这些都无法解释了。"}, {"ts": "33:01", "sec": "s3", "text": "英果的链条在这里彻底断裂,"}, {"ts": "33:04", "sec": "s3", "text": "执着于一会让世界凝固,"}, {"ts": "33:07", "sec": "s3", "text": "执着于一会让世界破碎,"}, {"ts": "33:10", "sec": "s3", "text": "两条路都走不通。"}, {"ts": "33:12", "sec": "s3", "text": "真相是,事物在因缘的网络中"}, {"ts": "33:15", "sec": "s3", "text": "既不是绝对同意,"}, {"ts": "33:17", "sec": "s3", "text": "也不是绝对孤立,"}, {"ts": "33:19", "sec": "s3", "text": "他们相一相带彼此成就。"}, {"ts": "33:21", "sec": "s3", "text": "华颜宗常用一个屁股,"}, {"ts": "33:24", "sec": "s3", "text": "叫做因托罗网。"}, {"ts": "33:26", "sec": "s3", "text": "第四天的宫店里,"}, {"ts": "33:28", "sec": "s3", "text": "悬挂着一张无边无忌的宝网。"}, {"ts": "33:30", "sec": "s3", "text": "网的每一个街上都对着一颗明珠。"}, {"ts": "33:34", "sec": "s3", "text": "每一颗明珠都印象出其他所有明珠的影响。"}, {"ts": "33:38", "sec": "s3", "text": "而其他每一颗明珠里又印象着这颗明珠的影响,"}, {"ts": "33:43", "sec": "s3", "text": "重重无尽,光光相射,"}, {"ts": "33:46", "sec": "s3", "text": "每一颗猪子都是独特的,"}, {"ts": "33:48", "sec": "s3", "text": "所以不一,"}, {"ts": "33:49", "sec": "s3", "text": "每一颗猪子又都含射着全体,"}, {"ts": "33:52", "sec": "s3", "text": "所以不一,"}, {"ts": "33:53", "sec": "s3", "text": "这就是元起的世界,"}, {"ts": "33:55", "sec": "s3", "text": "它不是一块铁板,"}, {"ts": "33:57", "sec": "s3", "text": "也不是一盘散杀,"}, {"ts": "33:58", "sec": "s3", "text": "而是一张活泼泼的彼此应照的网。"}, {"ts": "34:01", "sec": "s3", "text": "佛陀说,此有故比有,此无故比无,"}, {"ts": "34:06", "sec": "s3", "text": "没有任何一样东西能够独自成立。"}, {"ts": "34:09", "sec": "s3", "text": "一朵花里,有阳光,有语录,"}, {"ts": "34:12", "sec": "s3", "text": "有泥土,有种子,有圆钉的照料,"}, {"ts": "34:15", "sec": "s3", "text": "也有四季的流转,"}, {"ts": "34:17", "sec": "s3", "text": "把这些因缘都拿走,花就不复存在,"}, {"ts": "34:20", "sec": "s3", "text": "可花又不等于阳光,不等于语录,"}, {"ts": "34:23", "sec": "s3", "text": "也不等于泥土。"}, {"ts": "34:25", "sec": "s3", "text": "明白了这一点,"}, {"ts": "34:27", "sec": "s3", "text": "再回头看看身边那些让我们疲备不看的关系,"}, {"ts": "34:30", "sec": "s3", "text": "就会看见一条新的路,"}, {"ts": "34:32", "sec": "s3", "text": "人生的苦,有很大一部分来自关系。"}, {"ts": "34:36", "sec": "s3", "text": "亲密关系里,有一种很常见的痛,"}, {"ts": "34:40", "sec": "s3", "text": "两个人在一起,一方总想让另一方和自己完全一样。"}, {"ts": "34:45", "sec": "s3", "text": "你应该喜欢我喜欢的东西,你应该和我想的一样,"}, {"ts": "34:49", "sec": "s3", "text": "你应该按我的方式生活,"}, {"ts": "34:51", "sec": "s3", "text": "爱着爱着,就变成了控制,对方传不过气,自己也惊疲力近。"}, {"ts": "34:57", "sec": "s3", "text": "这是执着于一,还有另一种痛,一见一旦不合,"}, {"ts": "35:02", "sec": "s3", "text": "就立刻切断沟通,你不理解我,"}, {"ts": "35:05", "sec": "s3", "text": "那我们就没什么好说的了,"}, {"ts": "35:07", "sec": "s3", "text": "夫妻冷战,父子反目,朋友绝交,每个人都退回到自己的孤岛上,"}, {"ts": "35:13", "sec": "s3", "text": "助起高高的维抢,这是执着于异,"}, {"ts": "35:16", "sec": "s3", "text": "放到更大的社会层面也是如此,"}, {"ts": "35:19", "sec": "s3", "text": "人们因为观点不同,立场不同,出身不同,"}, {"ts": "35:23", "sec": "s3", "text": "就把对方看成敌人。"}, {"ts": "35:25", "sec": "s3", "text": "网络上的争吵越来越激烈,越来越极端,非此即比,"}, {"ts": "35:29", "sec": "s3", "text": "不是朋友就是仇人。"}, {"ts": "35:31", "sec": "s3", "text": "这些痛苦的背后,都是同一个东西在做怪,自性见。"}, {"ts": "35:36", "sec": "s3", "text": "印顺法师在中官计论中说过一段阵籠发愧的话,"}, {"ts": "35:41", "sec": "s3", "text": "缘起是无我的,与周的一切没有读存性与绝对性,"}, {"ts": "35:46", "sec": "s3", "text": "为神,为我,为理,为心都根源于错觉,是自性见的不同共享。"}, {"ts": "35:52", "sec": "s3", "text": "请留意这里的读存性与绝对性,当我们执着于异,"}, {"ts": "35:57", "sec": "s3", "text": "其实是把自己的看法当成了绝对的真理,要求别人服从。"}, {"ts": "36:02", "sec": "s3", "text": "这是执着绝对性,当我们执着于异,"}, {"ts": "36:06", "sec": "s3", "text": "其实是把自己看成了独立存在的孤导,与他人毫无关联,"}, {"ts": "36:11", "sec": "s3", "text": "这是执着读存性,两者都是自性见。"}, {"ts": "36:15", "sec": "s3", "text": "所以,修复关系最根本的功夫,不在于说服对方,"}, {"ts": "36:20", "sec": "s3", "text": "也不在于远离对方,而在于先看见自己心中的那个自性见。"}, {"ts": "36:25", "sec": "s3", "text": "当你不在把自己的看法当成绝对真理,"}, {"ts": "36:28", "sec": "s3", "text": "也不再把自己当成一座孤导,关系的将军往往就松动了一半。"}, {"ts": "36:33", "sec": "s3", "text": "那么,在关系中修持不一不一的中道,可以从两个方向入手。"}, {"ts": "36:39", "sec": "s3", "text": "第一是和而不同,这对应着不一,承认每个人都有自己独特的因缘背景,"}, {"ts": "36:45", "sec": "s3", "text": "他的成长环境,他的性格习惧,他过去的经历,"}, {"ts": "36:49", "sec": "s3", "text": "他心里的伤痕,都和你不同,是这些因缘造就了今天的他。"}, {"ts": "36:55", "sec": "s3", "text": "你不必强求办理,孩子,朋友,与你完全同品,"}, {"ts": "37:00", "sec": "s3", "text": "就像一片森林里,有松,有摆,有竹,有野花,"}, {"ts": "37:05", "sec": "s3", "text": "每一种草木都以自己的方式生长,森林才显得风声,"}, {"ts": "37:10", "sec": "s3", "text": "尊重差异不是冷漠,而是更深的爱。"}, {"ts": "37:14", "sec": "s3", "text": "父母对孩子,尤其需要这份智慧,孩子从你而来,却不是你的父制品。"}, {"ts": "37:21", "sec": "s3", "text": "他有他自己的因缘,自己的业力,自己要走的路,"}, {"ts": "37:25", "sec": "s3", "text": "你能做的是给他资仰,而不是替他活。"}, {"ts": "37:29", "sec": "s3", "text": "第二是同体大悲,这对应着不一,在缘起的网络中,"}, {"ts": "37:34", "sec": "s3", "text": "自于他从来不是竭然分开的,你忽畜的气息被别人吸入,"}, {"ts": "37:39", "sec": "s3", "text": "你吃下的粮食,凝聚着无数人的汗水,"}, {"ts": "37:43", "sec": "s3", "text": "你说出的一句话,会在别人心里留下痕迹,"}, {"ts": "37:47", "sec": "s3", "text": "又以某种方式回到你自己身上,伤害他人,"}, {"ts": "37:50", "sec": "s3", "text": "其实就是在伤害这张网,"}, {"ts": "37:53", "sec": "s3", "text": "而你自己,也在这张网中,当你真正看到这一点,"}, {"ts": "37:57", "sec": "s3", "text": "慈悲就不再是一种道德要求,而是一种自然而然的流露,"}, {"ts": "38:02", "sec": "s3", "text": "就像左手受了伤,右手会自然地去腐位他,"}, {"ts": "38:06", "sec": "s3", "text": "不需要任何理由,这就是佛门所说的,无缘大词,同体大悲。"}, {"ts": "38:12", "sec": "s3", "text": "极藏大师在三论选业中,引用过这样一首偈颂,"}, {"ts": "38:16", "sec": "s3", "text": "不着世间如连华,常善入于空气形,打猪法向无挂爱,"}, {"ts": "38:22", "sec": "s3", "text": "亲手如空无所疑,连华生于于你,却不被于你所染,"}, {"ts": "38:27", "sec": "s3", "text": "他不离开于你,也不被于你所困,一个懂得不一不一的人也是如此,"}, {"ts": "38:33", "sec": "s3", "text": "他生活在人群之中,有亲人有朋友,有同事有种种关系,"}, {"ts": "38:39", "sec": "s3", "text": "可他不被这些关系所捆绑,他能亲近,也能放手,"}, {"ts": "38:43", "sec": "s3", "text": "能包容差异,也能感同深受,他的心像虚空一样,"}, {"ts": "38:48", "sec": "s3", "text": "容得下万物,却不依附于任何疑物。"}, {"ts": "38:52", "sec": "s4", "text": "关系的节慢慢解开了,我们还要面对最后一个问题,"}, {"ts": "38:57", "sec": "s4", "text": "这一生我们究竟在往哪里去?"}, {"ts": "39:00", "sec": "s4", "text": "来与去讲的是运动,在我们的常识里,运动是在明白不过的事情,"}, {"ts": "39:06", "sec": "s4", "text": "一个人从家里出发,走到公司,一列火车,从北方开往南方,"}, {"ts": "39:11", "sec": "s4", "text": "一片落夜从之头飘落到地面,我们坚信有一个独立的运动主体,"}, {"ts": "39:17", "sec": "s4", "text": "叫做曲者,他从起点出发,沿着一条实实在在的轨迹,抵达中点,"}, {"ts": "39:23", "sec": "s4", "text": "我们也把人生看成这样一段旅程,有一个固定的我,"}, {"ts": "39:28", "sec": "s4", "text": "从出生出发,经过求学,工作,成家,一站一站走向某个中点,"}, {"ts": "39:34", "sec": "s4", "text": "这个我好像始终不变,只是换了一个又一个位置,"}, {"ts": "39:39", "sec": "s4", "text": "可是龙树菩萨在中论观去来品中,对这个常识提出了最稀密的追问,"}, {"ts": "39:45", "sec": "s4", "text": "他写到,以去无有趣,未去亦无去,离以去未去,去时亦无去。"}, {"ts": "39:53", "sec": "s4", "text": "这首记送,就是中官学中著名的30门迫,"}, {"ts": "39:57", "sec": "s4", "text": "我们把一段路程,分成三个部分来看,"}, {"ts": "40:01", "sec": "s4", "text": "第一,已去,已经走过的路,运动已经结束了,"}, {"ts": "40:05", "sec": "s4", "text": "在已经走过的地方,不再有去这个动作,"}, {"ts": "40:08", "sec": "s4", "text": "所以说,已去无有去,第二,未去,还没有走到的路,运动还没有发生,"}, {"ts": "40:15", "sec": "s4", "text": "在还没有走到的地方,同样没有去这个动作,"}, {"ts": "40:19", "sec": "s4", "text": "所以说未去,亦无去,第三,去时有人会说,"}, {"ts": "40:24", "sec": "s4", "text": "那正在走的那一刻,总该有去了吧,"}, {"ts": "40:27", "sec": "s4", "text": "龙树菩萨说,离开了已去和未去,根本找不到第三个叫做去时的地方,"}, {"ts": "40:33", "sec": "s4", "text": "你脚下的每一点,要么已经走过,要么还没有走到,"}, {"ts": "40:38", "sec": "s4", "text": "那个所谓正在走的当下,再已去与未去之间,"}, {"ts": "40:42", "sec": "s4", "text": "找不到一个独立存在的位置,"}, {"ts": "40:45", "sec": "s4", "text": "更进一步,龙树菩萨又说,云合于去时,而当有去法,"}, {"ts": "40:50", "sec": "s4", "text": "若离于去法,去时不可得,"}, {"ts": "40:54", "sec": "s4", "text": "意思是,去时之所以被称为去时,"}, {"ts": "40:57", "sec": "s4", "text": "本身就是因为有了去的动作,离开了去的动作,"}, {"ts": "41:01", "sec": "s4", "text": "就没有去时可言,那么如果我们说去时之中还有一个去,"}, {"ts": "41:06", "sec": "s4", "text": "就会出现一个逻辑上的过时,一个去用来成立去时,"}, {"ts": "41:11", "sec": "s4", "text": "另一个去是去时之中所发生的去,这样就有了两个去,"}, {"ts": "41:16", "sec": "s4", "text": "而有了两个去,就必须有两个去者,"}, {"ts": "41:19", "sec": "s4", "text": "可明明只有一个人在走路,"}, {"ts": "41:22", "sec": "s4", "text": "这就是二种去的过时,反过来,如果离开去者,"}, {"ts": "41:27", "sec": "s4", "text": "单独说有一个去法,同样说不通,"}, {"ts": "41:30", "sec": "s4", "text": "没有走路的人就没有走路这个动作,"}, {"ts": "41:33", "sec": "s4", "text": "没有走路这个动作,也就无从称他为走路的人,"}, {"ts": "41:38", "sec": "s4", "text": "去者与去法相互依赖,谁也不能独立成立,"}, {"ts": "41:42", "sec": "s4", "text": "这番推理,初听像是鬼变,"}, {"ts": "41:45", "sec": "s4", "text": "可龙树菩萨的用意,并不是要否认我们日常所见的走路行,"}, {"ts": "41:50", "sec": "s4", "text": "车花落,他要否认的是有自性的运动,"}, {"ts": "41:54", "sec": "s4", "text": "是那种认为有一个独立不变的主体,"}, {"ts": "41:57", "sec": "s4", "text": "在独立存在的空间里,沿着独立存在的轨迹,"}, {"ts": "42:01", "sec": "s4", "text": "完成了一次实实在在的位移,"}, {"ts": "42:04", "sec": "s4", "text": "如果真有这样一个自性的去者,"}, {"ts": "42:06", "sec": "s4", "text": "他就必须横长不变,可一个横长不变的东西,"}, {"ts": "42:10", "sec": "s4", "text": "根本无法移动,因为移动本身就意味着变化,"}, {"ts": "42:14", "sec": "s4", "text": "如果真有这样一个自性的空间,"}, {"ts": "42:17", "sec": "s4", "text": "必须独立于事物而存在,可离开了事物,空间无从安立,"}, {"ts": "42:22", "sec": "s4", "text": "所以运动的真相不是一个实体在空间中跨越,"}, {"ts": "42:26", "sec": "s4", "text": "而是一个又一个现象,在因缘的推动下,前后消息,"}, {"ts": "42:31", "sec": "s4", "text": "生起又消失,呈现出一种仿佛在移动的假象,"}, {"ts": "42:35", "sec": "s4", "text": "就像一卷电影交片,每一真画面都是静止的。"}, {"ts": "42:39", "sec": "s4", "text": "可当交片以一定的速度转动起来,"}, {"ts": "42:42", "sec": "s4", "text": "我们就看见一个人在螢幕上走来走去,"}, {"ts": "42:45", "sec": "s4", "text": "那个走来走去的人从来没有真正存在过,"}, {"ts": "42:49", "sec": "s4", "text": "存在的只是一真接一真的相续,"}, {"ts": "42:52", "sec": "s4", "text": "不来是因为没有一个实体,从别处真正来到这里,"}, {"ts": "42:56", "sec": "s4", "text": "不去是因为没有一个实体,从这里真正去往别处,"}, {"ts": "43:00", "sec": "s4", "text": "一切法如患如话,如梦如影,"}, {"ts": "43:04", "sec": "s4", "text": "金刚经说一切有违法,如梦换炮影,如路易如电,"}, {"ts": "43:10", "sec": "s4", "text": "应做如事关,这不是说世界不存在,"}, {"ts": "43:13", "sec": "s4", "text": "而是说世界并非我们所以为的那样兼顾实在,"}, {"ts": "43:17", "sec": "s4", "text": "可以牢牢抓住,这个道理放在今天这个人人都在感路的时代,"}, {"ts": "43:23", "sec": "s4", "text": "有着格外深切的意义,现代人好像永远在路上,"}, {"ts": "43:28", "sec": "s4", "text": "身体在路上,早高峰的地铁,晚高峰的车流,"}, {"ts": "43:32", "sec": "s4", "text": "出差的航班,班家的火车,心更在路上,"}, {"ts": "43:37", "sec": "s4", "text": "很多人心里都有一个声音,等我考上好学校,我就幸福了,"}, {"ts": "43:42", "sec": "s4", "text": "等我找到好工作,我就幸福了,等我跳了潮,"}, {"ts": "43:46", "sec": "s4", "text": "等我买了房,等孩子长大,等我退了休,我就幸福了,"}, {"ts": "43:51", "sec": "s4", "text": "幸福永远在下一个地方,于是一生都在牵洗,从一个目地地,"}, {"ts": "43:57", "sec": "s4", "text": "感往下一个目地地,到了那里才发现,幸福并没有在原地等着自己,"}, {"ts": "44:03", "sec": "s4", "text": "于是又设定下一个目地地,继续感路,这就是感路人的病,"}, {"ts": "44:09", "sec": "s4", "text": "心永远不在当下,永远在别处,这种病的根正是对来去的执着,"}, {"ts": "44:15", "sec": "s4", "text": "认为有一个固定的重点,在那里等着我去夸入,"}, {"ts": "44:20", "sec": "s4", "text": "认为有一个实在的我,要从此案走到比案,"}, {"ts": "44:23", "sec": "s4", "text": "东静的森照大师,是纠摩罗石门下最结束的地址之一,"}, {"ts": "44:28", "sec": "s4", "text": "被欲为秦人借空地一,他写过一篇物步签论,"}, {"ts": "44:32", "sec": "s4", "text": "专门讲动于静的道理,他说,寻覆不动之作,"}, {"ts": "44:37", "sec": "s4", "text": "起事动以求静,必求静于诸动,必求静于诸动,"}, {"ts": "44:43", "sec": "s4", "text": "故虽动而常静,意思是真正的不动,"}, {"ts": "44:47", "sec": "s4", "text": "不是离开运动去寻找静止,而是就在一切运动之中,"}, {"ts": "44:52", "sec": "s4", "text": "体认静止,正因为是在运动之中,体认静止,"}, {"ts": "44:56", "sec": "s4", "text": "所以虽然在动,却常常是静的,"}, {"ts": "44:59", "sec": "s4", "text": "森照大师又说,犀物自在西不从今以至西,"}, {"ts": "45:04", "sec": "s4", "text": "经物自在今不从西以至今,过去的事物,安住在过去,"}, {"ts": "45:09", "sec": "s4", "text": "并没有从现在跑回过去,现在的事物,安住在现在,"}, {"ts": "45:14", "sec": "s4", "text": "也不是从过去跑到现在来的,每一个当下都是圆满的,完整的,"}, {"ts": "45:20", "sec": "s4", "text": "他不从别出来,也不往别出去,印顺法师在中论讲记中也说,"}, {"ts": "45:26", "sec": "s4", "text": "动静无矮而现出,动静随缘推移的动向,"}, {"ts": "45:30", "sec": "s4", "text": "信空者离确实在的自性件,这才能了解如幻的元气,"}, {"ts": "45:35", "sec": "s4", "text": "动与静从来不是对立的,离开了实在的自性件,"}, {"ts": "45:40", "sec": "s4", "text": "你会发现,动中有静,静中有动,动静一如,"}, {"ts": "45:45", "sec": "s4", "text": "落到生活里,可以从两处用工,首先,破除目的地陷阱,"}, {"ts": "45:50", "sec": "s4", "text": "人生没有一个固定的重点站,等着你去夸入,"}, {"ts": "45:54", "sec": "s4", "text": "你以为的那个重点到了以后,也只是另一个起点,"}, {"ts": "45:58", "sec": "s4", "text": "既然没有真正的来,也没有真正的去,"}, {"ts": "46:01", "sec": "s4", "text": "那么此时此刻你所在的地方,就是你唯一真实拥有的地方,"}, {"ts": "46:06", "sec": "s4", "text": "幸福不再下一站,幸福只可能在这一站,"}, {"ts": "46:10", "sec": "s4", "text": "这不是说不要目标,目标可以有,计划可以做,"}, {"ts": "46:14", "sec": "s4", "text": "路也要继续走,只是你的心,不必被目标拖着跑,"}, {"ts": "46:19", "sec": "s4", "text": "你可以全力以赴的往前走,同时安住在每一步之中,"}, {"ts": "46:24", "sec": "s4", "text": "其次,修齐激动极竞的心灵定力,"}, {"ts": "46:28", "sec": "s4", "text": "外面的世界变得越来越快,工作在变,技术在变,人既在变,"}, {"ts": "46:34", "sec": "s4", "text": "环境在变,我们没有办法让外界停下来,"}, {"ts": "46:38", "sec": "s4", "text": "可我们可以让心静下来,忙碌的是手头的是,轻静的是心房,"}, {"ts": "46:44", "sec": "s4", "text": "吃饭的时候就专心吃饭,走路的时候就专心走路,"}, {"ts": "46:51", "sec": "s4", "text": "做事的时候就专心做事,手上在忙心里不慌,"}, {"ts": "46:56", "sec": "s4", "text": "事情在动,心不随之动荡,这就是产门所说的,"}, {"ts": "47:01", "sec": "s4", "text": "平常心事到,也是正念修行最普速的功夫,"}, {"ts": "47:05", "sec": "s4", "text": "古德说,鸡来吃饭,困来极面,听起来在平常不过,"}, {"ts": "47:10", "sec": "s4", "text": "可真正做到的人,少之又少,多数人吃饭的时候想着工作,"}, {"ts": "47:17", "sec": "s4", "text": "身在此处,心在别处,修行就是把那棵四处奔走的心,"}, {"ts": "47:23", "sec": "s4", "text": "一次又一次,温柔地带回来,"}, {"ts": "47:26", "sec": "s4", "text": "当你在最忙碌的时候,也能感受到内心深处那一份安宁,"}, {"ts": "47:31", "sec": "s4", "text": "你就真正尝到了不来不去的滋味,"}, {"ts": "47:34", "sec": "s4", "text": "四对否定,说到这里就说完了,"}, {"ts": "47:37", "sec": "outro", "text": "可龙树菩萨还有一个更深的提醒,"}, {"ts": "47:40", "sec": "outro", "text": "如果忽略了他,前面所有的智慧都可能变成一季毒药,"}, {"ts": "47:45", "sec": "outro", "text": "学到这里,很多人会生出一个新的指着,"}, {"ts": "47:49", "sec": "outro", "text": "既然一切都是空的,那就什么都不存在了,"}, {"ts": "47:53", "sec": "outro", "text": "既然不生不灭,那善恶英国也就无所谓了,"}, {"ts": "47:57", "sec": "outro", "text": "既然是八步,那干脆什么都否定好了,"}, {"ts": "48:00", "sec": "outro", "text": "这样想,就掉进了另一个陷阱,"}, {"ts": "48:03", "sec": "outro", "text": "把空当成了一种新的实体,"}, {"ts": "48:06", "sec": "outro", "text": "把八步当成了一种新的教条,"}, {"ts": "48:10", "sec": "outro", "text": "龙树菩萨早就遇见到了这一点,"}, {"ts": "48:13", "sec": "outro", "text": "他在中论观形品中写下了这样一手机,"}, {"ts": "48:17", "sec": "outro", "text": "大胜说空法为离诸见故,若附见有空,诸佛所不话,"}, {"ts": "48:23", "sec": "outro", "text": "佛陀说空是为了让我们远离一切见解的指着,"}, {"ts": "48:28", "sec": "outro", "text": "如果有人反过来指着于空,"}, {"ts": "48:30", "sec": "outro", "text": "把空也当成一个实在的东西,"}, {"ts": "48:33", "sec": "outro", "text": "那就连诸佛也没有办法教化他了,"}, {"ts": "48:36", "sec": "outro", "text": "古德有一个比喻,空就像一位药,"}, {"ts": "48:39", "sec": "outro", "text": "要是用来治病的,病好了,要也要放下,"}, {"ts": "48:43", "sec": "outro", "text": "如果病好了,还一直吃药,要本身就成了新的病,"}, {"ts": "48:48", "sec": "outro", "text": "金刚经理还有一个比喻,"}, {"ts": "48:50", "sec": "outro", "text": "知我说法,如法御者,法上英蛇和况非法,"}, {"ts": "48:55", "sec": "outro", "text": "否划就像一条杜核的船,过了核就要把船放下,"}, {"ts": "48:59", "sec": "outro", "text": "不能背着船继续赶路,"}, {"ts": "49:01", "sec": "outro", "text": "所以八步中道不是在否定一切之后,"}, {"ts": "49:05", "sec": "outro", "text": "留下一个叫做空的东西,"}, {"ts": "49:08", "sec": "outro", "text": "而是连空也不执着,"}, {"ts": "49:10", "sec": "outro", "text": "连八步也不当成一种立场,"}, {"ts": "49:13", "sec": "outro", "text": "那么空真正意味着什么,"}, {"ts": "49:15", "sec": "outro", "text": "龙树菩萨在中论观四谛品中,"}, {"ts": "49:18", "sec": "outro", "text": "说出了一句实破天经的话,"}, {"ts": "49:21", "sec": "outro", "text": "已有空一故,一切法德成,若无空一者,"}, {"ts": "49:25", "sec": "outro", "text": "一切则不成,"}, {"ts": "49:27", "sec": "outro", "text": "正因为一切法是空的,"}, {"ts": "49:29", "sec": "outro", "text": "一切法才能成立,这句话太重要了,"}, {"ts": "49:32", "sec": "outro", "text": "如果事物有自性,它就是固定不变的,"}, {"ts": "49:35", "sec": "outro", "text": "一个固定不变的东西,就不可能生起,"}, {"ts": "49:38", "sec": "outro", "text": "不可能变化,不可能有英国,"}, {"ts": "49:41", "sec": "outro", "text": "种子如果有不变的自性,"}, {"ts": "49:43", "sec": "outro", "text": "就永远是种子,长不出牙。"}, {"ts": "49:46", "sec": "outro", "text": "反覆如果有不变的自性,"}, {"ts": "49:48", "sec": "outro", "text": "就永远是反覆,休醒也成不了佛,"}, {"ts": "49:52", "sec": "outro", "text": "正因为无自性,正因为空,"}, {"ts": "49:55", "sec": "outro", "text": "一切才有了变化的可能,"}, {"ts": "49:57", "sec": "outro", "text": "英国才得以运转,休醒才有意义,"}, {"ts": "50:00", "sec": "outro", "text": "解脱才成为可能,"}, {"ts": "50:02", "sec": "outro", "text": "空不是什么都没有,"}, {"ts": "50:04", "sec": "outro", "text": "空是一切得以发生的那片开门的天地,"}, {"ts": "50:08", "sec": "outro", "text": "就像一只杯子,"}, {"ts": "50:10", "sec": "outro", "text": "正因为中间是空的,才能成水,"}, {"ts": "50:13", "sec": "outro", "text": "一间屋子,"}, {"ts": "50:14", "sec": "outro", "text": "正因为流有空间,才能助人,"}, {"ts": "50:17", "sec": "outro", "text": "如果一切都塞得满满当当,"}, {"ts": "50:19", "sec": "outro", "text": "就什么也装不进来,"}, {"ts": "50:21", "sec": "outro", "text": "什么也生不出来,"}, {"ts": "50:23", "sec": "outro", "text": "这就是二地的溶通,"}, {"ts": "50:25", "sec": "outro", "text": "在胜一地上,八步中道是遮权,"}, {"ts": "50:28", "sec": "outro", "text": "它用否定的方式,"}, {"ts": "50:29", "sec": "outro", "text": "扫出一切自性的望值,"}, {"ts": "50:31", "sec": "outro", "text": "不生,不灭,不长,不断,不一,不一,不来,不去,"}, {"ts": "50:36", "sec": "outro", "text": "把心中所有的概念框架,"}, {"ts": "50:38", "sec": "outro", "text": "一层一层的拨除,"}, {"ts": "50:40", "sec": "outro", "text": "直到体屋诸法本来空气,"}, {"ts": "50:43", "sec": "outro", "text": "在世俗地上,在无自性的前提之下,"}, {"ts": "50:46", "sec": "outro", "text": "一切现象晚上存在,"}, {"ts": "50:48", "sec": "outro", "text": "英国流转,撕毫不乱,"}, {"ts": "50:51", "sec": "outro", "text": "善有善报,恶有恶报,"}, {"ts": "50:54", "sec": "outro", "text": "父母要笑顺,承诺要遵守,"}, {"ts": "50:56", "sec": "outro", "text": "工作要禁责,重生要慈悲,"}, {"ts": "50:59", "sec": "outro", "text": "生活中的一切假名,"}, {"ts": "51:02", "sec": "outro", "text": "一切规矩,一切轮尝,依然有效,"}, {"ts": "51:05", "sec": "outro", "text": "真空不爱妙有,妙有不离真空,"}, {"ts": "51:09", "sec": "outro", "text": "心经所说的色急事空,空急事色,"}, {"ts": "51:13", "sec": "outro", "text": "正是这个意思,色不离空,空不离色,"}, {"ts": "51:16", "sec": "outro", "text": "二者从来不曾分开,"}, {"ts": "51:18", "sec": "outro", "text": "这就是中道,不落于有,"}, {"ts": "51:20", "sec": "outro", "text": "也不落于无,不落于空,也不落于假,"}, {"ts": "51:24", "sec": "outro", "text": "所以八步中道终结哲学争论,"}, {"ts": "51:27", "sec": "outro", "text": "不是靠赢得辩论,"}, {"ts": "51:29", "sec": "outro", "text": "而是让辩论失去了他赖以立足的根基,"}, {"ts": "51:32", "sec": "outro", "text": "当自性被扫除,"}, {"ts": "51:34", "sec": "outro", "text": "那些围绕着实体展开的争论,"}, {"ts": "51:37", "sec": "outro", "text": "就像阳光下的路水,自然消散,"}, {"ts": "51:40", "sec": "outro", "text": "而当戏论指息,心并没有变成一片空白,"}, {"ts": "51:44", "sec": "outro", "text": "恰恰相反,他恢复了最敏锐最真实的绝知,"}, {"ts": "51:48", "sec": "outro", "text": "就像一面镜子,扶去了上面的陈哀。"}, {"ts": "51:51", "sec": "outro", "text": "镜子没有消失,反而能轻轻厨楚的照见万物,"}, {"ts": "51:55", "sec": "outro", "text": "这就是龙树菩萨所说的,"}, {"ts": "51:58", "sec": "outro", "text": "善灭诸戏论,道理说了这么多,"}, {"ts": "52:01", "sec": "outro", "text": "最终还是要回到我们的日常,"}, {"ts": "52:03", "sec": "outro", "text": "智慧不落地,就只是一场空谈,"}, {"ts": "52:06", "sec": "outro", "text": "把八步中道化作每一天的心法,"}, {"ts": "52:09", "sec": "outro", "text": "可以从四个方面入手,"}, {"ts": "52:11", "sec": "outro", "text": "这四个方面,不需要你出家,"}, {"ts": "52:14", "sec": "outro", "text": "也不需要你远离城市,"}, {"ts": "52:16", "sec": "outro", "text": "他们就在你每天的工作,"}, {"ts": "52:18", "sec": "outro", "text": "家庭与人计之中,随时随地都可以修。"}, {"ts": "52:21", "sec": "outro", "text": "第一,关生灭而不值得失,"}, {"ts": "52:24", "sec": "outro", "text": "当工作发生变动,当财富有了起伏,"}, {"ts": "52:28", "sec": "outro", "text": "当拥有的东西离你而去,"}, {"ts": "52:30", "sec": "outro", "text": "不防在心里轻轻地对自己说,"}, {"ts": "52:33", "sec": "outro", "text": "这一切都是因缘的巨散,"}, {"ts": "52:35", "sec": "outro", "text": "如患如话,如梦如影。"}, {"ts": "52:37", "sec": "outro", "text": "得到的时候心存感恩,不生傲慢,"}, {"ts": "52:40", "sec": "outro", "text": "失去的时候坦然接受不生绝望,"}, {"ts": "52:43", "sec": "outro", "text": "第二,关长短而不陷入焦虑,"}, {"ts": "52:45", "sec": "outro", "text": "当你为年龄焦虑,为未来担忧,"}, {"ts": "52:48", "sec": "outro", "text": "为过去傲回,不防提醒自己,"}, {"ts": "52:52", "sec": "outro", "text": "过去不是永恒的,未来也不是断灭的,"}, {"ts": "52:55", "sec": "outro", "text": "因果相序从未停止。"}, {"ts": "52:57", "sec": "outro", "text": "把心从三世的妄想中收回来,"}, {"ts": "53:00", "sec": "outro", "text": "专注于当下这一个微小的善因,"}, {"ts": "53:03", "sec": "outro", "text": "一个善念,一句好话,一见小事。"}, {"ts": "53:06", "sec": "outro", "text": "第三,关于意义而不陷入孤立,"}, {"ts": "53:09", "sec": "outro", "text": "当你与人起了冲突,"}, {"ts": "53:11", "sec": "outro", "text": "当家人与你一见相左,"}, {"ts": "53:13", "sec": "outro", "text": "当世界让你觉得陌生,"}, {"ts": "53:15", "sec": "outro", "text": "不妨想一想,我们不是完全相同的,"}, {"ts": "53:18", "sec": "outro", "text": "所以要尊重差异,"}, {"ts": "53:20", "sec": "outro", "text": "我们也不是毫不相干的,"}, {"ts": "53:22", "sec": "outro", "text": "所以要彼此慈悲,"}, {"ts": "53:24", "sec": "outro", "text": "用非意非意的中道,"}, {"ts": "53:26", "sec": "outro", "text": "代替非黑几百的对立。"}, {"ts": "53:28", "sec": "outro", "text": "第四关来去,而不陷入内耗,"}, {"ts": "53:31", "sec": "outro", "text": "当你在奔波中疲备不堪,"}, {"ts": "53:33", "sec": "outro", "text": "当你总觉得幸福在别处,"}, {"ts": "53:35", "sec": "outro", "text": "不妨停下来,深深的呼吸一口,"}, {"ts": "53:38", "sec": "outro", "text": "此时此地就是全部,"}, {"ts": "53:40", "sec": "outro", "text": "手上忙碌,心中轻静,"}, {"ts": "53:43", "sec": "outro", "text": "激动激进,安住当下。"}, {"ts": "53:45", "sec": "outro", "text": "这四种观照,"}, {"ts": "53:47", "sec": "outro", "text": "可以在每天清晨醒来时,"}, {"ts": "53:49", "sec": "outro", "text": "默念一遍,"}, {"ts": "53:50", "sec": "outro", "text": "也可以在情绪起伏的那一刻,"}, {"ts": "53:52", "sec": "outro", "text": "轻轻提起一句,"}, {"ts": "53:54", "sec": "outro", "text": "日记月类,正念的力量"}, {"ts": "53:56", "sec": "outro", "text": "就会慢慢生根。"}, {"ts": "53:58", "sec": "outro", "text": "龙树菩萨在中论观法品中说,"}, {"ts": "54:01", "sec": "outro", "text": "夜繁脑灭固,名之为解脱,"}, {"ts": "54:04", "sec": "outro", "text": "夜繁脑飞石,入空戏论灭。"}, {"ts": "54:07", "sec": "outro", "text": "解脱就是夜与繁脑的指西,"}, {"ts": "54:10", "sec": "outro", "text": "而夜与繁脑本来就不是石油的。"}, {"ts": "54:13", "sec": "outro", "text": "当我们正入空性,"}, {"ts": "54:15", "sec": "outro", "text": "一切戏论也就随之继灭。"}, {"ts": "54:18", "sec": "outro", "text": "在官傅解品中,"}, {"ts": "54:20", "sec": "outro", "text": "他又说,不离于生死,"}, {"ts": "54:22", "sec": "outro", "text": "而别有灭盘,"}, {"ts": "54:23", "sec": "outro", "text": "实相一如是,云何有分别。"}, {"ts": "54:26", "sec": "outro", "text": "不离开生死,就有灭盘,"}, {"ts": "54:29", "sec": "outro", "text": "不离开繁脑,就有普提,"}, {"ts": "54:31", "sec": "outro", "text": "不离开这个充满得失,"}, {"ts": "54:33", "sec": "outro", "text": "时间关系与奔波的世界"}, {"ts": "54:36", "sec": "outro", "text": "就能找到真正的自在。"}, {"ts": "54:38", "sec": "outro", "text": "实相本来如此,"}, {"ts": "54:40", "sec": "outro", "text": "又何必在心中,"}, {"ts": "54:42", "sec": "outro", "text": "分别出此案与比案,"}, {"ts": "54:44", "sec": "outro", "text": "繁脑与普提,"}, {"ts": "54:45", "sec": "outro", "text": "这16个字的八步中道,"}, {"ts": "54:47", "sec": "outro", "text": "从来不是冷冰冰的哲学刀剑,"}, {"ts": "54:50", "sec": "outro", "text": "他是佛陀与龙树菩萨,"}, {"ts": "54:52", "sec": "outro", "text": "留给每一个苦脑重生的解脱干路。"}, {"ts": "54:55", "sec": "outro", "text": "当你不再用生灭,"}, {"ts": "54:57", "sec": "outro", "text": "长断,一意,"}, {"ts": "54:58", "sec": "outro", "text": "来去这四对框架,"}, {"ts": "55:00", "sec": "outro", "text": "死死的卡住自己,"}, {"ts": "55:02", "sec": "outro", "text": "你会发现,"}, {"ts": "55:03", "sec": "outro", "text": "生活重新开始流动,"}, {"ts": "55:05", "sec": "outro", "text": "生命重新恢复了自在。"}, {"ts": "55:07", "sec": "outro", "text": "花开的时候,"}, {"ts": "55:09", "sec": "outro", "text": "你看花开,"}, {"ts": "55:10", "sec": "outro", "text": "花落的时候,"}, {"ts": "55:11", "sec": "outro", "text": "你看花落。"}, {"ts": "55:13", "sec": "outro", "text": "人来的时候,你欢喜相迎,"}, {"ts": "55:15", "sec": "outro", "text": "人去的时候,你何掌相送。"}, {"ts": "55:18", "sec": "outro", "text": "心向一池淨水,"}, {"ts": "55:20", "sec": "outro", "text": "倒应着天光云影,"}, {"ts": "55:22", "sec": "outro", "text": "却不留下一丝痕迹,"}, {"ts": "55:24", "sec": "outro", "text": "这就是中道,"}, {"ts": "55:25", "sec": "outro", "text": "这就是自在。"}, {"ts": "55:27", "sec": "outro", "text": "如果今天的分享,"}, {"ts": "55:29", "sec": "outro", "text": "让你的心有了一丝松动,"}, {"ts": "55:31", "sec": "outro", "text": "一份轻良,"}, {"ts": "55:32", "sec": "outro", "text": "请为这期视频点一个赞,"}, {"ts": "55:34", "sec": "outro", "text": "让更多被困在概念牢笼里的人,"}, {"ts": "55:37", "sec": "outro", "text": "也能听到这份智慧。"}, {"ts": "55:39", "sec": "outro", "text": "也欢迎你订阅频道,"}, {"ts": "55:41", "sec": "outro", "text": "打开小铃铛,"}, {"ts": "55:42", "sec": "outro", "text": "我们一起在缘起的路上,"}, {"ts": "55:44", "sec": "outro", "text": "慢慢休心,"}, {"ts": "55:45", "sec": "outro", "text": "慢慢自在。"}, {"ts": "55:47", "sec": "outro", "text": "愿你不被得失所困,"}, {"ts": "55:49", "sec": "outro", "text": "愿你不被时间所逼,"}, {"ts": "55:51", "sec": "outro", "text": "愿你不被关系所伤,"}, {"ts": "55:53", "sec": "outro", "text": "愿你不在赶路中迷失,"}, {"ts": "55:55", "sec": "outro", "text": "南魔本师是加模拟佛。"}];
+  let curFilter = 'all';
+  function filterTr(sec) { curFilter = sec; renderTranscript(); }
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function toggleTranscript() {
+    const w = document.getElementById('transcriptWrap');
+    const b = document.getElementById('toggleTrBtn');
+    w.classList.toggle('collapsed');
+    b.textContent = w.classList.contains('collapsed') ? '展开原稿' : '折叠原稿';
+  }
+  function renderTranscript() {
+    const q = (document.getElementById('searchInput').value || '').trim();
+    const wrap = document.getElementById('transcriptWrap');
+    const rows = trData.filter(r => {
+      if (curFilter !== 'all' && r.sec !== curFilter) return false;
+      if (q && !r.text.includes(q)) return false;
+      return true;
+    });
+    if (!rows.length) { wrap.innerHTML = '<p style="color:var(--muted);padding:12px;">没有匹配的原稿片段。</p>'; return; }
+    wrap.innerHTML = rows.map(r => {
+      let t = escHtml(r.text);
+      if (q) {
+        const eq = escHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp(eq, 'g'), m => '<mark>' + m + '</mark>');
+      }
+      return '<div class="tr-line"><span class="tr-ts">' + r.ts + '</span><span>' + t + '</span></div>';
+    }).join('');
+  }
+  showQuote();
+  renderTranscript();
+</script>
+</body>
+</html>
