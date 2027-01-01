@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>零期待驱动模型：把能量还给自己 | 视频笔记</title>
+  <style>
+    :root {
+      --bg-deep: #180b07;
+      --bg-card: #27130c;
+      --bg-card-alt: #32180f;
+      --border: rgba(255, 168, 76, 0.28);
+      --orange: #ff6b1a;
+      --coral: #ff4d6d;
+      --gold: #ffc845;
+      --cream: #fff3e4;
+      --muted: #d7b79e;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 107, 26, 0.28), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(255, 77, 109, 0.24), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(255, 200, 69, 0.14), transparent 44%),
+        linear-gradient(180deg, #160906 0%, #24110b 55%, #160906 100%);
+      color: var(--cream);
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--coral), var(--orange), var(--gold));
+      z-index: 999;
+      box-shadow: 0 0 14px rgba(255, 107, 26, 0.8);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(24, 11, 7, 0.82);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-brand {
+      font-weight: 800; letter-spacing: 0.5px; font-size: 0.95rem;
+      background: linear-gradient(90deg, var(--gold), var(--orange), var(--coral));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--cream); text-decoration: none; font-size: 0.82rem;
+      padding: 5px 12px; border-radius: 999px;
+      border: 1px solid rgba(255, 200, 69, 0.25);
+      background: rgba(255, 107, 26, 0.1);
+      transition: all 0.2s ease;
+    }
+    .nav-links a:hover {
+      background: linear-gradient(90deg, var(--orange), var(--coral));
+      border-color: transparent; transform: translateY(-1px);
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 28px 18px 72px; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 200, 69, 0.42);
+      background: var(--bg-card);
+      box-shadow: var(--shadow), 0 0 60px rgba(255, 107, 26, 0.18);
+      margin-bottom: 28px;
+    }
+    .hero-img-wrap { position: relative; overflow: hidden; max-height: 460px; }
+    .hero-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: saturate(1.12) contrast(1.04);
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(24,11,7,0.12) 0%, rgba(24,11,7,0.52) 55%, rgba(24,11,7,0.96) 100%);
+    }
+    .hero-content {
+      position: relative; padding: 0 28px 28px; margin-top: -115px; z-index: 2;
+    }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,107,26,0.92), rgba(255,77,109,0.92));
+      color: #fff; box-shadow: 0 4px 14px rgba(255,77,109,0.35);
+    }
+    .badge.gold {
+      background: linear-gradient(135deg, #ffc845, #ff8b1a); color: #2b1208;
+    }
+    h1 {
+      font-size: clamp(1.65rem, 4vw, 2.55rem);
+      line-height: 1.24; font-weight: 900; margin-bottom: 12px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
+    }
+    h1 span {
+      background: linear-gradient(90deg, var(--gold), #ff9f43, var(--coral));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .hero-meta {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; cursor: pointer; border: none; transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--orange), var(--coral));
+      color: #fff; box-shadow: 0 8px 24px rgba(255, 77, 109, 0.42);
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-ghost {
+      background: rgba(255, 200, 69, 0.14); color: var(--gold);
+      border: 1px solid rgba(255, 200, 69, 0.42);
+    }
+    .btn-ghost:hover { background: rgba(255, 200, 69, 0.25); }
+
+    /* Callout Quote */
+    .callout {
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(255,107,26,0.22), rgba(255,77,109,0.18));
+      border: 1px solid rgba(255, 200, 69, 0.45);
+      border-left: 6px solid var(--gold);
+      margin-bottom: 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .callout p { font-size: 1.08rem; font-weight: 700; color: var(--cream); }
+    .copy-btn {
+      background: rgba(255,200,69,0.18); color: var(--gold);
+      border: 1px solid rgba(255,200,69,0.45); border-radius: 12px;
+      padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--gold); color: #241008; }
+
+    /* Section Card */
+    section.card {
+      background: linear-gradient(180deg, rgba(44,21,13,0.94), rgba(30,14,9,0.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+    .sec-head {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .sec-num {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), var(--coral));
+      color: #fff; font-weight: 900; font-size: 1.05rem;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(255, 77, 109, 0.35);
+    }
+    h2 {
+      font-size: clamp(1.22rem, 2.6vw, 1.58rem);
+      font-weight: 800; color: var(--gold); line-height: 1.3;
+    }
+    .sec-img {
+      width: 100%; border-radius: 16px; margin: 14px 0 18px;
+      border: 1px solid rgba(255, 200, 69, 0.3);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+      display: block;
+    }
+    p { margin-bottom: 12px; color: #f8e6d5; }
+    strong { color: var(--gold); }
+    .highlight-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin: 16px 0;
+    }
+    .mini-box {
+      background: rgba(255, 107, 26, 0.1);
+      border: 1px solid rgba(255, 168, 76, 0.32);
+      border-radius: 16px; padding: 16px;
+    }
+    .mini-box h3 { color: var(--gold); font-size: 1rem; margin-bottom: 6px; }
+    .mini-box p { font-size: 0.92rem; margin-bottom: 0; color: var(--muted); }
+
+    /* Interactive Mode Switcher */
+    .mode-switch {
+      display: flex; gap: 10px; margin: 16px 0 14px; flex-wrap: wrap;
+    }
+    .mode-btn {
+      flex: 1; min-width: 180px; padding: 12px 16px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      color: var(--muted); font-weight: 800; font-size: 0.96rem; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active-anx {
+      background: linear-gradient(135deg, rgba(255,77,109,0.92), rgba(180,30,60,0.92));
+      color: #fff; border-color: var(--coral); box-shadow: 0 8px 24px rgba(255,77,109,0.35);
+    }
+    .mode-btn.active-exec {
+      background: linear-gradient(135deg, #ffc845, #ff6b1a);
+      color: #240f06; border-color: var(--gold); box-shadow: 0 8px 24px rgba(255,200,69,0.35);
+    }
+    .mode-panel {
+      border-radius: 16px; padding: 18px 20px;
+      border: 1px solid rgba(255,200,69,0.32);
+      background: rgba(20,9,5,0.65);
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px);} to { opacity: 1; transform: translateY(0);} }
+    .mode-panel ul { padding-left: 20px; margin-top: 8px; }
+    .mode-panel li { margin-bottom: 6px; }
+
+    /* Interactive Energy Slider */
+    .energy-box {
+      background: rgba(20,9,5,0.68);
+      border: 1px solid rgba(255,200,69,0.35);
+      border-radius: 18px; padding: 20px; margin-top: 14px;
+    }
+    .slider-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 12px;
+    }
+    input[type="range"] {
+      width: 100%; accent-color: var(--orange); height: 8px; cursor: pointer;
+    }
+    .energy-bar {
+      height: 28px; border-radius: 999px; overflow: hidden; display: flex;
+      background: #140805; border: 1px solid rgba(255,200,69,0.3); margin: 14px 0 10px;
+    }
+    .seg-guess {
+      background: linear-gradient(90deg, #b82545, var(--coral));
+      display: grid; place-items: center; font-size: 0.78rem; font-weight: 800; color: #fff;
+      transition: width 0.2s ease; white-space: nowrap; overflow: hidden;
+    }
+    .seg-self {
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      display: grid; place-items: center; font-size: 0.78rem; font-weight: 800; color: #261006;
+      transition: width 0.2s ease; white-space: nowrap; overflow: hidden;
+    }
+    .energy-verdict {
+      font-size: 0.95rem; font-weight: 700; color: var(--gold); margin-top: 6px;
+    }
+
+    /* Comparison Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table {
+      width: 100%; border-collapse: collapse; min-width: 560px;
+      border-radius: 14px; overflow: hidden;
+    }
+    th, td {
+      padding: 12px 14px; text-align: left;
+      border-bottom: 1px solid rgba(255,168,76,0.2);
+      font-size: 0.93rem;
+    }
+    th {
+      background: linear-gradient(90deg, rgba(255,107,26,0.32), rgba(255,77,109,0.26));
+      color: var(--gold); font-weight: 800;
+    }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.025); }
+
+    /* Quote Card */
+    .motto {
+      margin-top: 16px; padding: 16px 20px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255,200,69,0.16), rgba(255,107,26,0.18));
+      border-left: 5px solid var(--coral);
+      font-weight: 700; font-size: 1.02rem; color: #fff6ea;
+    }
+
+    /* Checklist */
+    .checklist { display: grid; gap: 10px; margin-top: 12px; }
+    .chk-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,168,76,0.25);
+      border-radius: 14px; padding: 12px 14px; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chk-item:hover { background: rgba(255,107,26,0.12); }
+    .chk-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+    .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* Quiz */
+    .quiz-q {
+      margin-bottom: 18px; padding: 16px; border-radius: 16px;
+      background: rgba(20,9,5,0.6); border: 1px solid rgba(255,168,76,0.26);
+    }
+    .quiz-q h3 { font-size: 1rem; color: var(--cream); margin-bottom: 10px; }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left;
+      padding: 10px 14px; margin-bottom: 8px; border-radius: 12px;
+      border: 1px solid rgba(255,200,69,0.25);
+      background: rgba(255,255,255,0.04); color: var(--cream);
+      cursor: pointer; font-size: 0.92rem; transition: all 0.18s ease;
+    }
+    .quiz-opt:hover { background: rgba(255,107,26,0.2); }
+    .quiz-opt.correct { background: rgba(46, 204, 113, 0.26); border-color: #2ecc71; color: #eafff2; font-weight: 700; }
+    .quiz-opt.wrong { background: rgba(255, 77, 109, 0.26); border-color: var(--coral); color: #ffe8ed; }
+    .quiz-fb { font-size: 0.88rem; margin-top: 6px; color: var(--gold); display: none; }
+
+    /* Transcript toggle */
+    details.transcript {
+      border-radius: 16px; border: 1px solid rgba(255,200,69,0.35);
+      background: rgba(20,9,5,0.72); overflow: hidden;
+    }
+    details.transcript summary {
+      padding: 16px 20px; font-weight: 800; color: var(--gold);
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(90deg, rgba(255,107,26,0.22), rgba(255,77,109,0.16));
+    }
+    details.transcript summary::-webkit-details-marker { display: none; }
+    .transcript-tools {
+      padding: 12px 20px; border-bottom: 1px solid rgba(255,168,76,0.2);
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    }
+    .transcript-tools input {
+      flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,200,69,0.35); background: #140805; color: var(--cream);
+    }
+    .transcript-body {
+      padding: 18px 20px; max-height: 460px; overflow-y: auto;
+      font-size: 0.94rem; color: #f4dfcc;
+    }
+    .t-line { margin-bottom: 10px; padding-left: 4px; }
+    .t-time {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.78rem; padding: 1px 7px; border-radius: 6px;
+      background: rgba(255,107,26,0.24); color: var(--gold); margin-right: 8px;
+    }
+    mark { background: var(--gold); color: #1f0d06; border-radius: 4px; padding: 0 2px; }
+
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 28px;
+      padding-top: 18px; border-top: 1px solid rgba(255,168,76,0.2);
+    }
+    footer a { color: var(--gold); }
+    .back-top {
+      position: fixed; right: 18px; bottom: 20px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--coral));
+      color: #fff; border: none; font-size: 1.2rem; font-weight: 900;
+      box-shadow: 0 8px 22px rgba(255,77,109,0.45); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <nav class="topbar">
+    <div class="topbar-brand">☀ 零期待驱动模型</div>
+    <div class="nav-links">
+      <a href="#s1">核心模型</a>
+      <a href="#s2">粉丝案例</a>
+      <a href="#s3">脑科学机制</a>
+      <a href="#s4">70% 精力回收</a>
+      <a href="#s5">双人对比</a>
+      <a href="#quiz">自测</a>
+      <a href="#transcript">逐字原稿</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-img-wrap">
+        <img src="images/01-cover.jpg" alt="零期待驱动模型封面：在琥珀与电光珊瑚中活出饱满自足的气场" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="hero-content">
+        <div class="badges">
+          <span class="badge gold">2027 · 视频笔记</span>
+          <span class="badge">吸引力</span>
+          <span class="badge">心理成长</span>
+          <span class="badge">人际关系</span>
+          <span class="badge">精力管理</span>
+        </div>
+        <h1>人在什么情况下最有吸引力？<br /><span>不猜对方感情，一律视为没感情</span></h1>
+        <div class="hero-meta">
+          <span>🎬 UP 主：鲸日电影</span>
+          <span>⏱ 时长：3 分 47 秒</span>
+          <span>📅 整理：2027-01-01</span>
+          <span>🎨 风格：琥珀日落・暖橘电光</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.facebook.com/share/v/1AGTkujhCw/" target="_blank" rel="noopener">▶ 查看原视频（Facebook）</a>
+          <a class="btn btn-ghost" href="逐字原稿.md" target="_blank" rel="noopener">📄 逐字原稿.md</a>
+          <a class="btn btn-ghost" href="#quiz">⚡ 互动自测</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Core Callout -->
+    <div class="callout">
+      <p id="coreQuote">“猜测是消耗，专注是积累。把能量还给自己，你就是最有吸引力的那个人。”</p>
+      <button class="copy-btn" onclick="copyText('coreQuote', this)">复制金句</button>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="card" id="s1">
+      <div class="sec-head">
+        <div class="sec-num">1</div>
+        <h2>零期待驱动模型：为什么猜测让你失去吸引力？</h2>
+      </div>
+      <img class="sec-img" src="images/02-model.jpg" alt="切断猜测锁链，走向金色拱门" />
+      <p>核心只有一句话：<strong>你的状态，永远不应该建立在别人的态度上。</strong> 一旦你把情绪和行为的主导权，交给了对方的一个眼神、一条回复、一个若有若无的信号，你就已经输了——你输给了内心那个不断猜测的小人。</p>
+      <div class="highlight-grid">
+        <div class="mini-box">
+          <h3>❌ 猜测让行为变形</h3>
+          <p>本来爽朗直接的人，开始发消息斟酌三遍、说话留退路，连笑一下都担心“会不会太主动”。</p>
+        </div>
+        <div class="mini-box">
+          <h3>⚠️ 气场变得收缩</h3>
+          <p>活成小心翼翼、患得患失的影子。这种收缩的气场，对方感受得到，周围的人也感受得到。</p>
+        </div>
+        <div class="mini-box">
+          <h3>✨ 吸引力的本质</h3>
+          <p>从来不是靠“拿捏”出来的，而是你完全不在乎结果、却全力以赴生活时<strong>真实状态的溢出</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="s2">
+      <div class="sec-head">
+        <div class="sec-num">2</div>
+        <h2>真实弯路案例：4 个月内耗 vs 一条默认规则</h2>
+      </div>
+      <p>一位 25–26 岁的粉丝发私信讲述自己的经历：他喜欢一个人，前后猜了将近 <strong>4 个月</strong>——</p>
+      <div class="highlight-grid">
+        <div class="mini-box">
+          <h3>⏳ 规则落地前（内耗期）</h3>
+          <p>每天反复翻聊天记录；对方发个“哦”分析半小时；晚回一条消息低落一下午；工作效率掉了一半，业务停滞，最后什么也没发生。</p>
+        </div>
+        <div class="mini-box">
+          <h3>🔥 规则落地后（重启期）</h3>
+          <p>立下规矩：<strong>不管对方什么态度，只按“没感情”来行动</strong>。该工作工作、该社交社交、该展示自己就大方展示，结果状态最好、吸引来的人和机会反而最多。</p>
+        </div>
+      </div>
+      <div class="motto">“这个规则一落地，他整个人就轻松了——不再把能量浪费在猜测上。”</div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="s3">
+      <div class="sec-head">
+        <div class="sec-num">3</div>
+        <h2>脑科学机制：点击切换「焦虑模式」vs「执行模式」</h2>
+      </div>
+      <img class="sec-img" src="images/03-brain.jpg" alt="左侧焦虑风暴皮质醇，右侧金色聚焦执行模式" />
+      <p>不确定等待会让大脑持续分泌<strong>皮质醇（压力激素）</strong>；而当你主动给自己一个默认答案、切断不确定性，大脑就会瞬间切换模式：</p>
+
+      <div class="mode-switch">
+        <button class="mode-btn active-anx" id="btnAnx" onclick="setMode('anx')">🌪 焦虑模式（持续猜测）</button>
+        <button class="mode-btn" id="btnExec" onclick="setMode('exec')">⚡ 执行模式（默认没感情）</button>
+      </div>
+      <div class="mode-panel" id="modePanel">
+        <strong>状态：不确定等待 → 持续分泌皮质醇</strong>
+        <ul>
+          <li>神经信号：敏感、紧绷、反复回想细节</li>
+          <li>认知损耗：判断力下降，过度放大“一个眼神/一条消息”</li>
+          <li>外在行为：趋于保守、试探、讨好，气场向内收缩</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="s4">
+      <div class="sec-head">
+        <div class="sec-num">4</div>
+        <h2>最大误区纠偏：把浪费的 70% 精力收回来！</h2>
+      </div>
+      <img class="sec-img" src="images/04-energy.jpg" alt="分散的能量丝带重新汇聚回创作与成长的书桌中心" />
+      <p>很多人误以为“一律视为没感情”是悲观主义、提前打预防针免得受伤——<strong>这个理解完全偏了！</strong> 它的真正目的，是<strong>把注意力强制拉回到自己身上</strong>。</p>
+      <p>拖动滑块，看看你现在把多少精力交给了“猜测”，多少留给了“自己”：</p>
+
+      <div class="energy-box">
+        <div class="slider-row">
+          <span>猜测消耗比例：<strong id="guessPct">70%</strong></span>
+          <span>自我积累比例：<strong id="selfPct">30%</strong></span>
+        </div>
+        <input type="range" id="energySlider" min="0" max="90" value="70" oninput="updateEnergy(this.value)" />
+        <div class="energy-bar">
+          <div class="seg-guess" id="segGuess" style="width:70%;">猜测 70%</div>
+          <div class="seg-self" id="segSelf" style="width:30%;">自己 30%</div>
+        </div>
+        <div class="energy-verdict" id="energyVerdict">⚠ 警戒：只剩 30% 的能量，根本撑不起有吸引力的状态！</div>
+      </div>
+
+      <div class="motto">把那 70% 要回来，全部砸在自己的成长、创作、社交、体验上，你的生命密度就完全不一样了。</div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="s5">
+      <div class="sec-head">
+        <div class="sec-num">5</div>
+        <h2>双人三年对比：同样普通外形，差距不在运气</h2>
+      </div>
+      <img class="sec-img" src="images/05-compare.jpg" alt="左侧迷雾迷宫中的犹豫，右侧金色大道上的舒展前行" />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>朋友 A：总在猜</th>
+              <th>朋友 B：从来不猜</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>先天条件</strong></td>
+              <td>同龄、普通外形、无先天优势</td>
+              <td>同龄、普通外形、无先天优势</td>
+            </tr>
+            <tr>
+              <td><strong>行为模式</strong></td>
+              <td>开始先试探个把月，说话留三分、行动留七分</td>
+              <td>做自己，该表达表达，不回应就过好自己的日子</td>
+            </tr>
+            <tr>
+              <td><strong>过程体验</strong></td>
+              <td>十有八九在拉锯中消耗殆尽</td>
+              <td>轻松自洽，能量持续沉淀在自身</td>
+            </tr>
+            <tr>
+              <td><strong>三年结果</strong></td>
+              <td>谈了两段，每段筋疲力尽，自我评价越来越低</td>
+              <td>一段稳定关系，工作顺遂，整个气场往上走</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Action Checklist -->
+    <section class="card" id="actions">
+      <div class="sec-head">
+        <div class="sec-num">✓</div>
+        <h2>今日立即可执行的 4 步行动清单（可勾选）</h2>
+      </div>
+      <div class="checklist" id="checklist">
+        <label class="chk-item"><input type="checkbox" data-k="c1" /><span>停止翻看旧聊天记录、停止逐字分析“哦 / 晚回 / 表情包”。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="c2" /><span>冒出猜测念头时，立刻套用默认公式：“一律按没感情处理”。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="c3" /><span>把收回来的精力，立刻转投入今天 1 件提升自己的事（创作 / 运动 / 学习）。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="c4" /><span>社交中保持爽朗直接：想表达就大方表达，不回应就继续过好自己的日子。</span></label>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section class="card" id="quiz">
+      <div class="sec-head">
+        <div class="sec-num">?</div>
+        <h2>互动小测：你真正读懂“零期待驱动模型”了吗？</h2>
+      </div>
+
+      <div class="quiz-q" data-ans="1">
+        <h3>1. 视频中“一律视为没感情”的真正目的是什么？</h3>
+        <button class="quiz-opt" onclick="answer(this, 0, '不对哦，这恰恰是视频指出的最大误区。')">A. 提前打预防针，用悲观主义保护自己不受伤</button>
+        <button class="quiz-opt" onclick="answer(this, 1, '正确！目的是切断内耗，把注意力强制拉回自己身上。')">B. 把原本浪费在猜测上的注意力强制拉回到自己身上</button>
+        <button class="quiz-opt" onclick="answer(this, 2, '不是哦，冷漠或拿捏并不能产生真正的吸引力。')">C. 故意装冷漠，用心理战术拿捏对方</button>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div class="quiz-q" data-ans="2">
+        <h3>2. 当人长期处于“不确定等待”的状态时，大脑会持续分泌什么？</h3>
+        <button class="quiz-opt" onclick="answer(this, 0, '多巴胺更多和奖赏预期有关，视频里强调的是压力激素。')">A. 褪黑素</button>
+        <button class="quiz-opt" onclick="answer(this, 1, '不对哦，血清素主要负责平稳情绪。')">B. 血清素</button>
+        <button class="quiz-opt" onclick="answer(this, 2, '答对了！皮质醇让人焦虑、敏感、判断力下降并趋于讨好。')">C. 皮质醇（压力激素）</button>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div class="quiz-q" data-ans="0">
+        <h3>3. 真正的吸引力公式是什么？</h3>
+        <button class="quiz-opt" onclick="answer(this, 0, '完全正确！把能量还给自己，你就是最有吸引力的那个人。')">A. 把全部注意力放在自己身上后，自然溢出的充盈感</button>
+        <button class="quiz-opt" onclick="answer(this, 1, '过度斟酌和留退路反而会让行为变形、气场收缩。')">B. 发消息斟酌三遍、说话留三分、行动留七分</button>
+        <button class="quiz-opt" onclick="answer(this, 2, '先天外形不是决定差距的关键，双人案例里两人都是普通外形。')">C. 主要靠先天外形优势和运气</button>
+        <div class="quiz-fb"></div>
+      </div>
+    </section>
+
+    <!-- Collapsible Transcript -->
+    <section id="transcript">
+      <details class="transcript" open>
+        <summary>
+          <span>📜 完整校对版逐字原稿（3 分 47 秒 · 点击收起 / 展开）</span>
+          <span style="font-size:0.82rem;opacity:0.85;">支持关键词搜索</span>
+        </summary>
+        <div class="transcript-tools">
+          <input type="text" id="searchInput" placeholder="输入关键词高亮筛选，如：皮质醇、70%、气场..." oninput="filterTranscript()" />
+          <button class="copy-btn" onclick="copyAllTranscript(this)">复制全文</button>
+        </div>
+        <div class="transcript-body" id="transcriptBody"></div>
+      </details>
+    </section>
+
+    <footer>
+      <p>制作于 2027-01-01 · 收录于 <a href="https://lonsig84.github.io/2027/video-notes/2027-01-01-zero-expectation-attraction/">lonsig84/2027</a> · 原视频：<a href="https://www.facebook.com/share/v/1AGTkujhCw/" target="_blank" rel="noopener">鲸日电影（Facebook）</a></p>
+    </footer>
+  </main>
+
+  <button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</button>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = pct + '%';
+    });
+
+    // Copy helper
+    function copyText(id, btn) {
+      const txt = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.innerText;
+        btn.innerText = '已复制 ✓';
+        setTimeout(() => btn.innerText = old, 1600);
+      });
+    }
+
+    // Mode switcher
+    function setMode(m) {
+      const bAnx = document.getElementById('btnAnx');
+      const bExec = document.getElementById('btnExec');
+      const panel = document.getElementById('modePanel');
+      if (m === 'anx') {
+        bAnx.className = 'mode-btn active-anx';
+        bExec.className = 'mode-btn';
+        panel.innerHTML = `
+          <strong>状态：不确定等待 → 持续分泌皮质醇</strong>
+          <ul>
+            <li>神经信号：敏感、紧绷、反复回想聊天细节</li>
+            <li>认知损耗：判断力下降，过度放大“一个眼神/一条消息”</li>
+            <li>外在行为：趋于保守、试探、讨好，气场向内收缩</li>
+          </ul>`;
+      } else {
+        bAnx.className = 'mode-btn';
+        bExec.className = 'mode-btn active-exec';
+        panel.innerHTML = `
+          <strong>状态：切断不确定性 → 切换回执行模式</strong>
+          <ul>
+            <li>神经信号：思维清晰、心态松弛、情绪稳定</li>
+            <li>认知状态：行动果断，专注回到自己的主线任务</li>
+            <li>外在气场：大方展现真实状态，自然溢出吸引力</li>
+          </ul>`;
+      }
+    }
+
+    // Energy slider
+    function updateEnergy(val) {
+      const g = Number(val);
+      const s = 100 - g;
+      document.getElementById('guessPct').innerText = g + '%';
+      document.getElementById('selfPct').innerText = s + '%';
+      const sg = document.getElementById('segGuess');
+      const ss = document.getElementById('segSelf');
+      sg.style.width = g + '%';
+      sg.innerText = g >= 16 ? `猜测 ${g}%` : '';
+      ss.style.width = s + '%';
+      ss.innerText = s >= 16 ? `自己 ${s}%` : '';
+      const v = document.getElementById('energyVerdict');
+      if (g >= 60) v.innerText = `⚠ 警戒：只剩 ${s}% 的能量，根本撑不起有吸引力的状态！`;
+      else if (g >= 30) v.innerText = `⏳ 过渡中：再砍掉一部分猜测，把更多能量砸回成长与创作。`;
+      else v.innerText = `🔥 充盈态：${s}% 能量留给自己，气场自然向外溢出！`;
+    }
+
+    // Checklist persistence
+    document.querySelectorAll('#checklist input').forEach(cb => {
+      const k = 'zea_' + cb.dataset.k;
+      if (localStorage.getItem(k) === '1') {
+        cb.checked = true;
+        cb.closest('.chk-item').classList.add('done');
+      }
+      cb.addEventListener('change', () => {
+        localStorage.setItem(k, cb.checked ? '1' : '0');
+        cb.closest('.chk-item').classList.toggle('done', cb.checked);
+      });
+    });
+
+    // Quiz
+    function answer(btn, idx, msg) {
+      const box = btn.closest('.quiz-q');
+      const ans = Number(box.dataset.ans);
+      box.querySelectorAll('.quiz-opt').forEach((b, i) => {
+        b.classList.remove('correct', 'wrong');
+        if (i === ans) b.classList.add('correct');
+        else if (i === idx && idx !== ans) b.classList.add('wrong');
+      });
+      const fb = box.querySelector('.quiz-fb');
+      fb.innerText = msg;
+      fb.style.display = 'block';
+    }
+
+    // Transcript data
+    const transcriptData = [
+      ["00:00", "人在什么情况下最有吸引力呀？"],
+      ["00:02", "首先，你就不要去猜对方对你有没有感情。"],
+      ["00:04", "有感情没感情，一律视为没感情。"],
+      ["00:07", "这句话听起来冷酷，但它藏着一个让你脱胎换骨的底层逻辑。"],
+      ["00:11", "停止猜测，才能开始真正活得有力了。"],
+      ["00:14", "我把这个逻辑叫做“零期待驱动模型”。"],
+      ["00:17", "核心只有一句话：你的状态，永远不应该建立在别人的态度上。"],
+      ["00:21", "一旦你把自己的情绪和行为的主导权，交给了对方的一个眼神、一条回复、一个若有若无的信号，你就已经输了。"],
+      ["00:29", "你只是输给了自己内心那个不断猜测的小人。"],
+      ["00:32", "为什么猜测会让你失去吸引力？答案很简单：因为猜测会让你的行为变形。"],
+      ["00:37", "你本来是个爽朗直接的人，开始猜他喜不喜欢你之后，发消息要斟酌三遍，说话要留退路，连笑一下都要想这样会不会显得太主动。"],
+      ["00:46", "其实你只是把自己活成了一个小心翼翼、患得患失的影子。那种收缩的气场，对方感受得到，周围的人也感受得到。"],
+      ["00:53", "吸引力这东西，从来都不是靠拿捏出来的，它是你真实状态的溢出。"],
+      ["00:58", "人在什么时候最有吸引力？是你完全不在乎结果，却全力以赴去生活的时候。"],
+      ["01:04", "有个粉丝给我发私信，说他经历过这个弯路。大概是 25、26 岁的时候，他喜欢一个人，前后猜了将近 4 个月。"],
+      ["01:09", "那 4 个月里他干了什么？每天反复翻聊天记录，对方发个“哦”，他能分析半小时；对方晚回一条消息，他能低落一整个下午。"],
+      ["01:19", "他的工作效率直接掉了一半，业务进度几乎停滞，状态差到自己都不想见自己。"],
+      ["01:25", "最后什么都没发生，白白消耗了 4 个月的精力和情绪。"],
+      ["01:29", "后来他痛定思痛，给自己定了一条规则：不管对方什么态度，只按“对方对我没感情”这个前提来行动。"],
+      ["01:36", "这个规则一落地，他整个人就轻松了。他该工作工作，该出去社交出去社交，该展示自己就大方展示，不再把能量浪费在猜测上。"],
+      ["01:45", "结果反而是那段时间，他的状态最好，吸引来的人和机会也最多。"],
+      ["01:49", "这背后的心理原理其实很清晰。人的大脑有一个机制：当你处于不确定等待的状态时，大脑会持续分泌皮质醇，也就是压力激素。"],
+      ["01:59", "这种激素会让你焦虑、敏感、判断力下降，同时让你的行为趋于保守和讨好。"],
+      ["02:04", "而当你切断这个不确定性，主动给自己一个默认答案，大脑就从焦虑模式切换回了执行模式。"],
+      ["02:10", "你的思维清晰了，行动果断了，状态自然就立起来了，对方感受到的就是一个完全不同的你。"],
+      ["02:16", "很多人在这会犯一个经典错误：“一律视为没感情”听起来像是一种自我保护的悲观主义，提前打预防针免得受伤。"],
+      ["02:24", "这个理解完全偏了！这个逻辑的真正目的，是把你的注意力强制拉回到自己身上。"],
+      ["02:29", "你的精力是有总量的。你把 70% 消耗在猜测上，剩下 30% 根本撑不起一个有吸引力的状态。"],
+      ["02:36", "把那 70% 要回来，全部砸在自己的成长、创作、社交、体验上，你的密度就完全不一样了。"],
+      ["02:44", "一个真实的对比，可以很直观地说明问题。我身边有两个朋友，同龄、都是普通外形，没什么先天优势："],
+      ["02:52", "一个总在猜，每段关系开始都要先试探个把月，说话留三分、行动留七分，最终十有八九都在拉锯中消耗殆尽。"],
+      ["03:00", "另一个从来不猜，他的逻辑是：我就做我自己，该表达表达，不回应就继续过自己的日子。"],
+      ["03:06", "三年下来，第一个谈了两段关系，每段都拖得筋疲力尽，自我评价越来越低；第二个谈了一段稳定的，工作也越来越顺，整个人的气场完全是往上走的。"],
+      ["03:16", "差距不是运气，是底层的行为模式决定的。"],
+      ["03:19", "所以真正的吸引力公式，是你把全部注意力都放在自己身上之后，自然溢出的那种充盈感。"],
+      ["03:25", "那种感觉不需要经营，你走进一个房间，别人就是能感受到。"],
+      ["03:29", "从今天开始，停止猜测。有感情没感情，一律按没感情处理，然后去做你最想做的那件事。"],
+      ["03:35", "你越是活得饱满，越是不需要靠猜测来维持自己的安全感，你对任何人的吸引力就越是不请自来。"],
+      ["03:41", "猜测是消耗，专注是积累。把能量还给自己，你就是最有吸引力的那个人。"]
+    ];
+
+    function renderTranscript(kw = '') {
+      const box = document.getElementById('transcriptBody');
+      const q = kw.trim();
+      const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = q ? new RegExp(`(${esc})`, 'gi') : null;
+      box.innerHTML = transcriptData.map(([t, txt]) => {
+        if (q && !txt.toLowerCase().includes(q.toLowerCase())) return '';
+        const shown = re ? txt.replace(re, '<mark>$1</mark>') : txt;
+        return `<div class="t-line"><span class="t-time">${t}</span>${shown}</div>`;
+      }).join('') || '<p style="color:#d7b79e;">没有匹配到相关句子。</p>';
+    }
+    function filterTranscript() {
+      renderTranscript(document.getElementById('searchInput').value);
+    }
+    function copyAllTranscript(btn) {
+      const full = transcriptData.map(([t, txt]) => `[${t}] ${txt}`).join('\n');
+      navigator.clipboard.writeText(full).then(() => {
+        const old = btn.innerText;
+        btn.innerText = '已复制全文 ✓';
+        setTimeout(() => btn.innerText = old, 1600);
+      });
+    }
+    renderTranscript();
+  </script>
+</body>
+</html>
