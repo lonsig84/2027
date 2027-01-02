@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>淡，是人生最深滋味！| 视频笔记</title>
+  <style>
+    :root {
+      --bg-deep: #120e0a;
+      --bg-card: #1d150f;
+      --border: rgba(245, 166, 35, 0.28);
+      --jade: #1ed39e;
+      --jade-deep: #12916c;
+      --amber: #f5a623;
+      --gold: #ffd166;
+      --rouge: #e84a5f;
+      --cream: #faf2e6;
+      --muted: #cbbba6;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(30, 211, 158, 0.2), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(245, 166, 35, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(232, 74, 95, 0.14), transparent 44%),
+        linear-gradient(180deg, #100c08 0%, #1c140d 55%, #100c08 100%);
+      color: var(--cream);
+      line-height: 1.78;
+      min-height: 100vh;
+    }
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+      background: linear-gradient(90deg, var(--jade), var(--amber), var(--rouge));
+      z-index: 999; box-shadow: 0 0 12px rgba(30, 211, 158, 0.75);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(18, 14, 10, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .topbar-brand {
+      font-weight: 900; font-size: 0.96rem;
+      background: linear-gradient(90deg, var(--gold), var(--jade));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .nav-links { display: flex; gap: 7px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--cream); text-decoration: none; font-size: 0.8rem;
+      padding: 4px 11px; border-radius: 999px;
+      border: 1px solid rgba(30, 211, 158, 0.3); background: rgba(30, 211, 158, 0.08);
+      transition: all 0.2s ease;
+    }
+    .nav-links a:hover { background: linear-gradient(90deg, var(--jade), var(--amber)); color: #120e0a; font-weight: 700; }
+    .container { max-width: 980px; margin: 0 auto; padding: 26px 18px 80px; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden; border-radius: 28px;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      background: var(--bg-card); box-shadow: var(--shadow); margin-bottom: 26px;
+    }
+    .hero-img-wrap { position: relative; max-height: 460px; overflow: hidden; }
+    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(18,14,10,0.08) 0%, rgba(18,14,10,0.48) 56%, rgba(18,14,10,0.96) 100%);
+    }
+    .hero-content { position: relative; padding: 0 28px 28px; margin-top: -120px; z-index: 2; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.76rem; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--jade-deep), var(--jade)); color: #0a1b14;
+    }
+    .badge.gold { background: linear-gradient(135deg, var(--gold), var(--amber)); color: #241506; }
+    .badge.rouge { background: linear-gradient(135deg, #c93449, var(--rouge)); color: #fff; }
+    h1 {
+      font-size: clamp(1.7rem, 4.2vw, 2.65rem); line-height: 1.24; font-weight: 900;
+      margin-bottom: 12px; text-shadow: 0 6px 24px rgba(0,0,0,0.75);
+    }
+    h1 span {
+      background: linear-gradient(90deg, var(--gold), var(--jade));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+      text-decoration: none; cursor: pointer; border: none; transition: all 0.2s ease;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--jade), var(--amber)); color: #120e0a; box-shadow: 0 8px 22px rgba(30,211,158,0.34); }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-ghost { background: rgba(255,209,102,0.12); color: var(--gold); border: 1px solid rgba(255,209,102,0.42); }
+    .btn-ghost:hover { background: rgba(255,209,102,0.22); }
+
+    /* Callout */
+    .callout {
+      border-radius: var(--radius); padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(30,211,158,0.14), rgba(245,166,35,0.16));
+      border: 1px solid rgba(255,209,102,0.4); border-left: 6px solid var(--jade);
+      margin-bottom: 26px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .callout p { font-size: 1.06rem; font-weight: 800; margin: 0; }
+    .copy-btn {
+      background: rgba(255,209,102,0.16); color: var(--gold);
+      border: 1px solid rgba(255,209,102,0.4); border-radius: 12px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--gold); color: #1c130b; }
+
+    /* Section */
+    section.card {
+      background: linear-gradient(180deg, rgba(32,23,16,0.94), rgba(21,15,10,0.95));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .sec-num {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--jade-deep), var(--amber));
+      color: #120e0a; font-weight: 900; font-size: 1.05rem;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    h2 { font-size: clamp(1.18rem, 2.5vw, 1.54rem); font-weight: 800; color: var(--gold); line-height: 1.3; }
+    p { margin-bottom: 12px; color: #f5ebd9; }
+    strong { color: var(--gold); }
+    .sec-img { width: 100%; border-radius: 16px; margin: 14px 0 18px; border: 1px solid rgba(255,209,102,0.3); display: block; }
+
+    /* Daily Fortune Card Drawer */
+    .fortune-box {
+      text-align: center; padding: 24px 20px; border-radius: 20px;
+      background: radial-gradient(circle at center, rgba(30,211,158,0.18), rgba(18,14,10,0.88));
+      border: 1px solid rgba(30,211,158,0.45); margin: 14px 0 18px;
+    }
+    .fortune-char {
+      font-size: 3.6rem; font-weight: 900; line-height: 1.1;
+      color: var(--gold); text-shadow: 0 0 28px rgba(245,166,35,0.45);
+      margin-bottom: 8px;
+    }
+    .fortune-line { font-size: 1.12rem; font-weight: 700; color: var(--cream); margin-bottom: 6px; }
+    .fortune-tip { font-size: 0.9rem; color: var(--jade); margin-bottom: 14px; }
+
+    /* 16-Word Interactive Grid */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .filter-btn {
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid rgba(245,166,35,0.3); background: rgba(255,255,255,0.04);
+      color: var(--muted); cursor: pointer;
+    }
+    .filter-btn.active { background: linear-gradient(90deg, var(--jade), var(--amber)); color: #120e0a; border-color: transparent; }
+    .word-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-top: 12px;
+    }
+    .word-card {
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(245,166,35,0.28);
+      border-radius: 16px; padding: 16px; cursor: pointer; transition: all 0.2s ease;
+      position: relative;
+    }
+    .word-card:hover { transform: translateY(-3px); border-color: var(--jade); background: rgba(30,211,158,0.1); }
+    .word-card.flipped { background: linear-gradient(135deg, rgba(30,211,158,0.2), rgba(245,166,35,0.18)); border-color: var(--gold); }
+    .wc-char { font-size: 2rem; font-weight: 900; color: var(--gold); line-height: 1.1; margin-bottom: 6px; }
+    .wc-tag {
+      position: absolute; top: 12px; right: 12px;
+      font-size: 0.68rem; padding: 2px 7px; border-radius: 999px;
+      background: rgba(232,74,95,0.22); color: #ffb3be;
+    }
+    .wc-text { font-size: 0.88rem; color: var(--cream); }
+    .wc-tip { font-size: 0.82rem; color: var(--jade); margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,209,102,0.3); display: none; }
+    .word-card.flipped .wc-tip { display: block; }
+
+    /* Spoken Talk List */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0; }
+    .mini-box {
+      background: rgba(30,211,158,0.07); border: 1px solid rgba(30,211,158,0.28);
+      border-radius: 16px; padding: 16px;
+    }
+    .mini-box h3 { color: var(--gold); font-size: 1rem; margin-bottom: 6px; }
+    .mini-box p { font-size: 0.9rem; margin: 0; color: var(--muted); }
+
+    .motto {
+      margin-top: 14px; padding: 15px 18px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245,166,35,0.16), rgba(30,211,158,0.14));
+      border-left: 5px solid var(--rouge); font-weight: 700;
+    }
+
+    /* Checklist */
+    .checklist { display: grid; gap: 10px; margin-top: 12px; }
+    .chk-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(245,166,35,0.25);
+      border-radius: 14px; padding: 12px 14px; cursor: pointer;
+    }
+    .chk-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--jade); }
+    .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* Transcript */
+    details.transcript {
+      border-radius: 16px; border: 1px solid rgba(255,209,102,0.35);
+      background: rgba(15,11,8,0.75); overflow: hidden;
+    }
+    details.transcript summary {
+      padding: 15px 20px; font-weight: 800; color: var(--gold); cursor: pointer; list-style: none;
+      background: linear-gradient(90deg, rgba(30,211,158,0.18), rgba(245,166,35,0.16));
+    }
+    .transcript-body { padding: 16px 20px; font-size: 0.93rem; }
+    .t-line { margin-bottom: 8px; }
+    .t-time {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.76rem; padding: 1px 6px; border-radius: 6px;
+      background: rgba(30,211,158,0.2); color: var(--jade); margin-right: 8px;
+    }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(245,166,35,0.2); }
+    footer a { color: var(--gold); }
+    .back-top {
+      position: fixed; right: 18px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--jade), var(--amber)); color: #120e0a;
+      border: none; font-size: 1.2rem; font-weight: 900; box-shadow: 0 8px 22px rgba(30,211,158,0.38); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <nav class="topbar">
+    <div class="topbar-brand">🍵 淡 · 人生最深滋味</div>
+    <div class="nav-links">
+      <a href="#draw">今日一字签</a>
+      <a href="#spoken">做一个淡淡的人</a>
+      <a href="#words">16 字箴言画卷</a>
+      <a href="#actions">修心清单</a>
+      <a href="#transcript">逐字原稿</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="hero-img-wrap">
+        <img src="images/01-cover.jpg" alt="翠竹亭台与金色池塘，一片红枫叶激起层层涟漪" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="hero-content">
+        <div class="badges">
+          <span class="badge gold">2027 · 视频笔记</span>
+          <span class="badge">人生感悟</span>
+          <span class="badge">修心</span>
+          <span class="badge rouge">慢生活</span>
+          <span class="badge">极简</span>
+        </div>
+        <h1>淡，是人生最深滋味！<br /><span>做一个淡淡的人，你好了，一切才会好</span></h1>
+        <div class="hero-meta">
+          <span>🎬 UP 主：彭彥舜</span>
+          <span>⏱ 时长：57 秒</span>
+          <span>📅 归档：2027-01-02</span>
+          <span>🎨 风格：曜石茶韵・琥珀翡翠</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.facebook.com/share/v/1AG5XGwWue/" target="_blank" rel="noopener">▶ 查看原视频（Facebook）</a>
+          <a class="btn btn-ghost" href="#draw">🎲 抽今日一字签</a>
+          <a class="btn btn-ghost" href="逐字原稿.md" target="_blank" rel="noopener">📄 逐字原稿.md</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="callout">
+      <p id="coreQuote">“任何关系都没你的感受重要，能治愈你的也只有你自己——你好了，一切才会好。”</p>
+      <button class="copy-btn" onclick="copyText('coreQuote', this)">复制金句</button>
+    </div>
+
+    <!-- Random Daily Word Draw -->
+    <section class="card" id="draw">
+      <div class="sec-head"><div class="sec-num">签</div><h2>随机抽一支「今日一字签」</h2></div>
+      <div class="fortune-box">
+        <div class="fortune-char" id="fChar">淡</div>
+        <div class="fortune-line" id="fLine">淡，是人生最深滋味！</div>
+        <div class="fortune-tip" id="fTip">今日践行：遇事少一分执念与索求，像品老茶一样留出回甘。</div>
+        <button class="btn btn-primary" onclick="drawFortune()">↻ 再抽一签</button>
+      </div>
+    </section>
+
+    <!-- Spoken Narration Breakdown -->
+    <section class="card" id="spoken">
+      <div class="sec-head"><div class="sec-num">1</div><h2>口播核心：如何做一个「淡淡的人」？</h2></div>
+      <img class="sec-img" src="images/02-courtyard.jpg" alt="灯火阑珊的庭院里，翡翠溪水环绕琥珀卵石与一瓣红莲" />
+      <p>这条视频最宝贵的地方在于：<strong>先把自己放回第一位</strong>。不是冷漠绝情，而是停止把自己的人生交到别人的回复速度与情绪脸色手里。</p>
+      <div class="grid-3">
+        <div class="mini-box"><h3>别多想</h3><p>别人回你消息慢，别自行脑补剧本、消耗一整天的心情。</p></div>
+        <div class="mini-box"><h3>别慌张</h3><p>别人今天没找你，安稳过好自己的日子，合得来就处，合不来就散。</p></div>
+        <div class="mini-box"><h3>别委屈</h3><p>别人有了新朋友别酸，也不必纠结“最好的朋友是不是我”。</p></div>
+      </div>
+      <div class="motto">“你要平静到，可以失去任何人，同时也可以失去任何关系。先顾自己的感受，先照顾自己的情绪——<strong>你好了，一切才会好。</strong>”</div>
+    </section>
+
+    <!-- 16-Word Interactive Grid -->
+    <section class="card" id="words">
+      <div class="sec-head"><div class="sec-num">2</div><h2>16 字箴言画卷（点击任意字牌翻看践行提示）</h2></div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterWords(this, 'all')">全部 16 句</button>
+        <button class="filter-btn" onclick="filterWords(this, '断舍')">静简舍慢（断舍）</button>
+        <button class="filter-btn" onclick="filterWords(this, '淬炼')">孤忍忘苦（淬炼）</button>
+        <button class="filter-btn" onclick="filterWords(this, '从容')">柔空惜安（从容）</button>
+        <button class="filter-btn" onclick="filterWords(this, '境界')">淡宽悟（境界）</button>
+      </div>
+      <div class="word-grid" id="wordGrid"></div>
+    </section>
+
+    <!-- Checklist -->
+    <section class="card" id="actions">
+      <div class="sec-head"><div class="sec-num">✓</div><h2>今日“做一个淡淡的人”修心清单</h2></div>
+      <div class="checklist" id="checklist">
+        <label class="chk-item"><input type="checkbox" data-k="d1" /><span>收到慢回复或未联系时，深呼吸一次，提醒自己“别多想、别慌”。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="d2" /><span>今天拒绝一次不必要的委屈讨好，把自己的感受放在第一位。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="d3" /><span>花 10 分钟安静喝杯茶/发呆，练习“慢”与“静”的节奏。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="d4" /><span>睡前默念：合得来就处，合不来就散；我好了，一切才会好。</span></label>
+      </div>
+    </section>
+
+    <!-- Transcript -->
+    <section id="transcript">
+      <details class="transcript" open>
+        <summary>📜 完整逐字原稿（口播正文 57 秒 + 原帖 16 句配文）</summary>
+        <div class="transcript-body">
+          <p><strong>一、口播逐字原稿（校对版）</strong></p>
+          <div class="t-line"><span class="t-time">00:00</span>你要平静到，可以失去任何人，同时也可以失去任何关系。</div>
+          <div class="t-line"><span class="t-time">00:06</span>你要做一个淡淡的人，淡到任何关系都伤害不到你，淡到对任何事都无所谓。</div>
+          <div class="t-line"><span class="t-time">00:13</span>别人回你消息慢，你别多想；别人今天没找你，你别慌；别人有了新朋友，你别酸。</div>
+          <div class="t-line"><span class="t-time">00:21</span>合得来就处，合不来就散。</div>
+          <div class="t-line"><span class="t-time">00:25</span>你不要去纠结别人喜不喜欢你，</div>
+          <div class="t-line"><span class="t-time">00:29</span>也不要在意他最好的朋友是不是你，更不要为了别人委屈自己。</div>
+          <div class="t-line"><span class="t-time">00:36</span>你就淡淡地过，平静安稳地生活。</div>
+          <div class="t-line"><span class="t-time">00:40</span>你要知道，任何关系都没你的感受重要，能治愈你的，也只有你自己。</div>
+          <div class="t-line"><span class="t-time">00:47</span>所以你一定要把自己放在第一位，先顾自己的感受，先照顾自己的情绪。</div>
+          <div class="t-line"><span class="t-time">00:54</span><strong>你好了，一切才会好。</strong></div>
+        </div>
+      </details>
+    </section>
+
+    <footer>
+      <p>制作于 2027-01-02 · 收录于 <a href="https://lonsig84.github.io/2027/video-notes/2027-01-02-dan-life-taste/">lonsig84/2027</a> · 原视频：<a href="https://www.facebook.com/share/v/1AG5XGwWue/" target="_blank" rel="noopener">彭彥舜（Facebook）</a></p>
+    </footer>
+  </main>
+
+  <button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</button>
+
+  <script>
+    const words = [
+      { c: '淡', g: '境界', l: '淡，是人生最深滋味！', t: '今日践行：遇事少一分执念与索求，像品老茶一样留出回甘。' },
+      { c: '靜', g: '断舍', l: '靜，是歷經風雨後最深的從容。', t: '今日践行：外界再吵，先静坐 3 分钟让心跳沉下来。' },
+      { c: '簡', g: '断舍', l: '簡，是看透繁華後最真的富足。', t: '今日践行：删掉 1 件不必要的社交纠缠或杂物。' },
+      { c: '捨', g: '断舍', l: '捨，是懂得取捨後最高智慧。', t: '今日践行：合不来的人与事，允许它自然退场。' },
+      { c: '慢', g: '断舍', l: '慢，是走過歲月後最好節奏。', t: '今日践行：吃饭、走路、回消息都故意慢半拍。' },
+      { c: '孤', g: '淬炼', l: '孤，是看盡人情後最深清醒。', t: '今日践行：享受一段不被打扰的独处，听听自己的声音。' },
+      { c: '忍', g: '淬炼', l: '忍，是飽經世事後最沉的力量。', t: '今日践行：不是委屈压抑，而是稳住情绪不轻易失控。' },
+      { c: '忘', g: '淬炼', l: '忘，是放下執念後最大自由。', t: '今日践行：别反复翻旧账，把注意力拉回此刻。' },
+      { c: '苦', g: '淬炼', l: '苦，是生命淬煉後最真的厚度。', t: '今日践行：把低谷当作泡茶的第一遍沸水，熬过便清香。' },
+      { c: '柔', g: '从容', l: '柔，是看透世故後最強的堅韌。', t: '今日践行：如水绕石，遇阻不硬撞，也能走得很远。' },
+      { c: '空', g: '从容', l: '空，是歷經擁有後最深圓滿。', t: '今日践行：杯空才能续新茶，心空才能装下新风景。' },
+      { c: '惜', g: '从容', l: '惜，是明白無常後最深溫柔。', t: '今日践行：珍惜眼前这一顿饭、身边仍陪伴的人。' },
+      { c: '安', g: '从容', l: '安，是閱盡千帆後最難得的幸福。', t: '今日践行：睡前放下所有“如果”，安稳入眠。' },
+      { c: '淡', g: '境界', l: '淡，是不再向世界索求後的豁達。', t: '今日践行：不指望谁懂你，不向任何人索要情绪价值。' },
+      { c: '寬', g: '境界', l: '寬，是受過傷害後依然選擇善良。', t: '今日践行：原谅别人是放过自己，留一分余地给彼此。' },
+      { c: '悟', g: '境界', l: '悟，是走過半生才懂得的答案。', t: '今日践行：把自己放在第一位——你好了，一切才会好。' }
+    ];
+
+    function renderWords(group = 'all') {
+      const box = document.getElementById('wordGrid');
+      const list = group === 'all' ? words : words.filter(w => w.g === group);
+      box.innerHTML = list.map(w => `
+        <div class="word-card" onclick="this.classList.toggle('flipped')">
+          <span class="wc-tag">${w.g}</span>
+          <div class="wc-char">${w.c}</div>
+          <div class="wc-text">${w.l}</div>
+          <div class="wc-tip">💡 ${w.t}</div>
+        </div>
+      `).join('');
+    }
+    function filterWords(btn, g) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderWords(g);
+    }
+    function drawFortune() {
+      const w = words[Math.floor(Math.random() * words.length)];
+      document.getElementById('fChar').innerText = w.c;
+      document.getElementById('fLine').innerText = w.l;
+      document.getElementById('fTip').innerText = w.t;
+    }
+
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      document.getElementById('progressBar').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100 + '%';
+    });
+    function copyText(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).innerText).then(() => {
+        const old = btn.innerText; btn.innerText = '已复制 ✓';
+        setTimeout(() => btn.innerText = old, 1600);
+      });
+    }
+    document.querySelectorAll('#checklist input').forEach(cb => {
+      const k = 'dan_' + cb.dataset.k;
+      if (localStorage.getItem(k) === '1') { cb.checked = true; cb.closest('.chk-item').classList.add('done'); }
+      cb.addEventListener('change', () => {
+        localStorage.setItem(k, cb.checked ? '1' : '0');
+        cb.closest('.chk-item').classList.toggle('done', cb.checked);
+      });
+    });
+    renderWords();
+  </script>
+</body>
+</html>
