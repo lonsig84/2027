@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>佛陀从不禁止你生气：过了今夜，情绪就会变成业 | 视频笔记</title>
+  <style>
+    :root {
+      --bg-deep: #13081f;
+      --bg-mid: #1d0c30;
+      --bg-card: #24103a;
+      --border: rgba(255, 174, 43, 0.28);
+      --magenta: #ff2e93;
+      --amber: #ffae2b;
+      --gold: #ffd86b;
+      --lavender: #f8edff;
+      --muted: #d2bce6;
+      --shadow: 0 20px 52px rgba(0, 0, 0, 0.62);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(255, 46, 147, 0.26), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(255, 174, 43, 0.22), transparent 36%),
+        radial-gradient(circle at 50% 82%, rgba(145, 70, 255, 0.22), transparent 45%),
+        linear-gradient(180deg, #11061c 0%, #1c0b2e 50%, #11061c 100%);
+      color: var(--lavender);
+      line-height: 1.78;
+      min-height: 100vh;
+    }
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+      background: linear-gradient(90deg, var(--magenta), var(--amber), var(--gold));
+      z-index: 999; box-shadow: 0 0 14px rgba(255, 46, 147, 0.85);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(19, 8, 31, 0.84);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-brand {
+      font-weight: 900; font-size: 0.95rem;
+      background: linear-gradient(90deg, var(--gold), var(--amber), var(--magenta));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--lavender); text-decoration: none; font-size: 0.78rem;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(255, 216, 107, 0.25);
+      background: rgba(255, 46, 147, 0.12);
+      transition: all 0.2s ease;
+    }
+    .nav-links a:hover {
+      background: linear-gradient(90deg, var(--magenta), var(--amber));
+      color: #160722; border-color: transparent; font-weight: 700;
+    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 26px 18px 80px; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden; border-radius: 28px;
+      border: 1px solid rgba(255, 216, 107, 0.44);
+      background: var(--bg-card);
+      box-shadow: var(--shadow), 0 0 60px rgba(255, 46, 147, 0.2);
+      margin-bottom: 26px;
+    }
+    .hero-img-wrap { position: relative; max-height: 460px; overflow: hidden; }
+    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(19,8,31,0.12) 0%, rgba(19,8,31,0.52) 56%, rgba(19,8,31,0.97) 100%);
+    }
+    .hero-content { position: relative; padding: 0 28px 28px; margin-top: -128px; z-index: 2; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.76rem; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,46,147,0.92), rgba(168,36,204,0.92));
+      color: #fff; box-shadow: 0 4px 14px rgba(255,46,147,0.35);
+    }
+    .badge.gold { background: linear-gradient(135deg, var(--gold), var(--amber)); color: #1f0a2e; }
+    h1 {
+      font-size: clamp(1.55rem, 3.8vw, 2.45rem); line-height: 1.25; font-weight: 900;
+      margin-bottom: 12px; text-shadow: 0 6px 24px rgba(0,0,0,0.75);
+    }
+    h1 span {
+      background: linear-gradient(90deg, var(--gold), var(--amber), var(--magenta));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+      text-decoration: none; cursor: pointer; border: none; transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--magenta), var(--amber));
+      color: #fff; box-shadow: 0 8px 24px rgba(255,46,147,0.42);
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-ghost {
+      background: rgba(255,216,107,0.14); color: var(--gold);
+      border: 1px solid rgba(255,216,107,0.45);
+    }
+    .btn-ghost:hover { background: rgba(255,216,107,0.24); }
+
+    /* Callout Quote */
+    .callout {
+      border-radius: var(--radius); padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(255,46,147,0.22), rgba(255,174,43,0.16));
+      border: 1px solid rgba(255,216,107,0.46); border-left: 6px solid var(--gold);
+      margin-bottom: 26px; display: flex; justify-content: space-between; align-items: center;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .callout p { font-size: 1.06rem; font-weight: 800; color: var(--lavender); margin: 0; }
+    .copy-btn {
+      background: rgba(255,216,107,0.18); color: var(--gold);
+      border: 1px solid rgba(255,216,107,0.45); border-radius: 12px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--gold); color: #1f0a2e; }
+
+    /* Section Card */
+    section.card {
+      background: linear-gradient(180deg, rgba(40,18,64,0.94), rgba(25,11,42,0.95));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .sec-num {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--magenta), var(--amber));
+      color: #fff; font-weight: 900; font-size: 1.02rem;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(255,46,147,0.38);
+    }
+    h2 { font-size: clamp(1.18rem, 2.5vw, 1.55rem); font-weight: 800; color: var(--gold); line-height: 1.3; }
+    h3 { color: var(--amber); font-size: 1.04rem; margin: 14px 0 8px; }
+    p { margin-bottom: 12px; color: #f1e3ff; }
+    strong { color: var(--gold); }
+    .sec-img {
+      width: 100%; border-radius: 16px; margin: 14px 0 18px;
+      border: 1px solid rgba(255,216,107,0.32); box-shadow: 0 14px 32px rgba(0,0,0,0.48);
+      display: block;
+    }
+    .sutra-quote {
+      margin: 14px 0; padding: 14px 18px; border-radius: 14px;
+      background: rgba(255,216,107,0.08);
+      border-left: 4px solid var(--amber);
+      font-size: 0.96rem; color: #fff6de;
+    }
+    .sutra-quote cite {
+      display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 4px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0; }
+    .mini-box {
+      background: rgba(255,46,147,0.09); border: 1px solid rgba(255,174,43,0.3);
+      border-radius: 16px; padding: 16px;
+    }
+    .mini-box h4 { color: var(--gold); font-size: 0.98rem; margin-bottom: 6px; }
+    .mini-box p { font-size: 0.9rem; margin: 0; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; border-radius: 14px; overflow: hidden; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid rgba(255,174,43,0.2); font-size: 0.91rem; vertical-align: top; }
+    th { background: linear-gradient(90deg, rgba(255,46,147,0.34), rgba(255,174,43,0.24)); color: var(--gold); font-weight: 800; }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.025); }
+
+    /* 3-Mode Switcher */
+    .mode-switch { display: flex; gap: 10px; margin: 16px 0 12px; flex-wrap: wrap; }
+    .mode-btn {
+      flex: 1; min-width: 150px; padding: 11px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      color: var(--muted); font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--magenta), var(--amber));
+      color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(255,46,147,0.36);
+    }
+    .mode-panel {
+      border-radius: 16px; padding: 18px 20px;
+      background: rgba(15,6,26,0.72); border: 1px solid rgba(255,216,107,0.32);
+    }
+    .mode-panel ul { padding-left: 20px; margin-top: 8px; }
+    .mode-panel li { margin-bottom: 6px; font-size: 0.93rem; }
+
+    /* Accordion 5 steps */
+    .acc-item {
+      border: 1px solid rgba(255,174,43,0.3); border-radius: 14px;
+      margin-bottom: 10px; overflow: hidden; background: rgba(15,6,26,0.58);
+    }
+    .acc-item summary {
+      padding: 13px 18px; font-weight: 800; color: var(--gold); cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(90deg, rgba(255,46,147,0.18), rgba(255,174,43,0.1));
+    }
+    .acc-item summary::-webkit-details-marker { display: none; }
+    .acc-body { padding: 14px 18px; font-size: 0.93rem; color: #f1e3ff; }
+
+    /* 90s Breathing Timer */
+    .timer-card {
+      text-align: center; padding: 26px 20px; border-radius: 20px;
+      background: radial-gradient(circle at center, rgba(255,46,147,0.22), rgba(15,6,26,0.88));
+      border: 1px solid rgba(255,216,107,0.44); margin: 16px 0;
+    }
+    .breath-ring {
+      width: 170px; height: 170px; border-radius: 50%; margin: 14px auto;
+      display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(255,216,107,0.28), rgba(255,46,147,0.14));
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 36px rgba(255,174,43,0.42);
+      transition: transform 4s ease-in-out;
+    }
+    .breath-ring.inhale { transform: scale(1.16); border-color: var(--gold); }
+    .breath-ring.exhale { transform: scale(0.9); border-color: var(--magenta); transition-duration: 6s; }
+    .timer-sec { font-size: 2.6rem; font-weight: 900; color: var(--gold); line-height: 1; }
+    .timer-phase { font-size: 0.92rem; font-weight: 700; color: var(--lavender); margin-top: 4px; }
+    .timer-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+    /* Motto */
+    .motto {
+      margin-top: 14px; padding: 15px 18px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255,216,107,0.14), rgba(255,46,147,0.16));
+      border-left: 5px solid var(--magenta); font-weight: 700; color: #fff7ff;
+    }
+
+    /* Checklist */
+    .checklist { display: grid; gap: 10px; margin-top: 12px; }
+    .chk-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,174,43,0.26);
+      border-radius: 14px; padding: 12px 14px; cursor: pointer;
+    }
+    .chk-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--gold); }
+    .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* Quiz */
+    .quiz-q {
+      margin-bottom: 16px; padding: 16px; border-radius: 16px;
+      background: rgba(15,6,26,0.62); border: 1px solid rgba(255,174,43,0.26);
+    }
+    .quiz-q h4 { font-size: 0.98rem; color: var(--lavender); margin-bottom: 10px; }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 8px;
+      border-radius: 12px; border: 1px solid rgba(255,216,107,0.25);
+      background: rgba(255,255,255,0.04); color: var(--lavender); cursor: pointer; font-size: 0.9rem;
+    }
+    .quiz-opt:hover { background: rgba(255,46,147,0.2); }
+    .quiz-opt.correct { background: rgba(46,204,113,0.26); border-color: #2ecc71; font-weight: 700; }
+    .quiz-opt.wrong { background: rgba(255,46,147,0.28); border-color: var(--magenta); }
+    .quiz-fb { font-size: 0.86rem; margin-top: 6px; color: var(--gold); display: none; }
+
+    /* Transcript */
+    details.transcript {
+      border-radius: 16px; border: 1px solid rgba(255,216,107,0.36);
+      background: rgba(15,6,26,0.74); overflow: hidden;
+    }
+    details.transcript summary {
+      padding: 16px 20px; font-weight: 800; color: var(--gold); cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(90deg, rgba(255,46,147,0.26), rgba(255,174,43,0.16));
+    }
+    .transcript-tools {
+      padding: 12px 20px; border-bottom: 1px solid rgba(255,174,43,0.2);
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    }
+    .transcript-tools input {
+      flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,216,107,0.38); background: #10051b; color: var(--lavender);
+    }
+    .transcript-stats { font-size: 0.82rem; color: var(--muted); }
+    .transcript-body { padding: 16px 20px; max-height: 520px; overflow-y: auto; font-size: 0.92rem; }
+    .t-line { margin-bottom: 8px; }
+    .t-time {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.76rem; padding: 1px 6px; border-radius: 6px;
+      background: rgba(255,46,147,0.25); color: var(--gold); margin-right: 8px;
+    }
+    mark { background: var(--gold); color: #190728; border-radius: 4px; padding: 0 2px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255,174,43,0.2); }
+    footer a { color: var(--gold); }
+    .back-top {
+      position: fixed; right: 18px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--magenta), var(--amber)); color: #fff;
+      border: none; font-size: 1.2rem; font-weight: 900; box-shadow: 0 8px 22px rgba(255,46,147,0.45); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <nav class="topbar">
+    <div class="topbar-brand">🪷 杂阿含经：过了今夜，情绪就变成业</div>
+    <div class="nav-links">
+      <a href="#s1">两支箭</a>
+      <a href="#s2">缠与随眠</a>
+      <a href="#s3">三大误区</a>
+      <a href="#s4">五盖慈心</a>
+      <a href="#s5">如实知五步</a>
+      <a href="#s6">不接受公案</a>
+      <a href="#s7">90秒呼吸</a>
+      <a href="#quiz">自测</a>
+      <a href="#transcript">原稿</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-img-wrap">
+        <img src="images/01-cover.jpg" alt="紫晶曜莲封面：金色莲花盛开在霓虹洋红火焰波涛之上" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="hero-content">
+        <div class="badges">
+          <span class="badge gold">2027 · 深度视频笔记</span>
+          <span class="badge">佛学智慧</span>
+          <span class="badge">杂阿含经</span>
+          <span class="badge">情绪管理</span>
+          <span class="badge">反内耗</span>
+          <span class="badge">正念禅修</span>
+        </div>
+        <h1>佛陀从不禁止你生气！<br /><span>但《杂阿含经》给了一个期限：过了今夜，情绪就会变成业</span></h1>
+        <div class="hero-meta">
+          <span>🎬 UP 主：福願</span>
+          <span>⏱ 时长：54 分 43 秒</span>
+          <span>📅 归档：2027-01-02</span>
+          <span>🎨 风格：紫晶曜莲・霓虹法鼓</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.facebook.com/share/v/1Eq3mztzDu/" target="_blank" rel="noopener">▶ 查看原视频（Facebook）</a>
+          <a class="btn btn-ghost" href="#s7">⏱ 90 秒呼吸熄火器</a>
+          <a class="btn btn-ghost" href="逐字原稿.md" target="_blank" rel="noopener">📄 逐字原稿.md</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Core Callout -->
+    <div class="callout">
+      <p id="coreQuote">“允许火亮起来，绝不允许火住下来。今天的火，今天烧完——绝不留它过夜。”</p>
+      <button class="copy-btn" onclick="copyText('coreQuote', this)">复制金句</button>
+    </div>
+
+    <!-- Section 1: Two Arrows -->
+    <section class="card" id="s1">
+      <div class="sec-head">
+        <div class="sec-num">1</div>
+        <h2>核心前提与《杂阿含经》两支箭：差不在痛，差在第二支箭</h2>
+      </div>
+      <img class="sec-img" src="images/02-arrows.jpg" alt="两支箭之喻：第一支金色箭擦过光罩，第二支念头纠缠的黑箭化为金尘" />
+      <p>佛陀从来没有把生气当成人格污点：在教法里，瞋只是一个<strong>有生有灭、有因有缘的法（现象）</strong>，它不是你，不能定义你是谁。被针扎会疼、被羞辱会心口发紧，这是生命保护自己的报警器，在佛法判摄里属于<strong>无记</strong>——不落善也不落恶。</p>
+
+      <blockquote class="sutra-quote">
+        “愚痴无闻凡夫生苦乐受、不苦不乐受；多闻圣弟子亦生苦乐受、不苦不乐受。诸比丘！凡夫、圣人有何差别？……圣弟子身中一矢，不中双矢；凡夫增广二受：一者身受，二者心受。”
+        <cite>—— 《杂阿含经》</cite>
+      </blockquote>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>维度</th><th>第一支箭（身受）</th><th>第二支箭（心受 / 非理作意）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>来源</strong></td><td>外境射来（刺耳的话、背叛、坏消息）</td><td>自己在脑内补的第二刀（脑补、剧本、审判）</td></tr>
+            <tr><td><strong>本质</strong></td><td>生理痛觉与无记反应（凡圣皆有）</td><td><strong>增广</strong>二受：把几秒事实扩建成一整夜甚至十年心结</td></tr>
+            <tr><td><strong>典型表现</strong></td><td>心跳加快、热气上涌、约 90 秒自然代谢</td><td>“他凭什么这样”“我当时怎么没反驳”“他肯定故意看不起我”</td></tr>
+            <tr><td><strong>佛陀态度</strong></td><td><strong>允许</strong>（痛是真的，不要假装不痛）</td><td><strong>不许</strong>（这是亲手一天补十遍的毒箭）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>🔍 一秒自检：我是“真分析”还是“反刍（第二支箭）”？</h3>
+      <div class="grid-2">
+        <div class="mini-box">
+          <h4>✅ 真正的分析</h4>
+          <p>得出结论后就会停下来，转向具体行动或放下。心里会越来越清晰、松弛。</p>
+        </div>
+        <div class="mini-box">
+          <h4>🔁 伪装成理性的反刍</h4>
+          <p>走到结论会自动倒带重播，从头再来一遍。<strong>如果一个念头想了第 5 遍还没停，那就是第二支箭。</strong></p>
+        </div>
+      </div>
+
+      <p><strong>斥外道“闭眼堵耳”修法</strong>：佛陀严厉呵斥外道“眼不见色、耳不闻声、心不起想”——如果这样叫修行，盲人早就成道、聋人早就解脱、河边石头修行最好。真正的守护根门，是在<strong>根・境・识</strong>三者相遇时保持如实知：<strong>不是不见，而是见而不随；不是不受，而是受而不缠。</strong></p>
+    </section>
+
+    <!-- Section 2: Chan & Suimian -->
+    <section class="card" id="s2">
+      <div class="sec-head">
+        <div class="sec-num">2</div>
+        <h2>缠与随眠：为什么“过了今夜，情绪就会变成业”？</h2>
+      </div>
+      <img class="sec-img" src="images/03-seed.jpg" alt="冰山截面：水面是正燃烧并被觉察光照亮的缠，水下是沉入藏识的随眠余烬种子" />
+
+      <blockquote class="sutra-quote">
+        “现行现起烦恼名缠……即此种子未断未害，名曰随眠。”<br />
+        “随逐有情，眠伏藏识，或随增过，故名随眠，即是所知烦恼性种。”
+        <cite>—— 《成唯识论》卷九</cite>
+      </blockquote>
+
+      <div class="grid-3">
+        <div class="mini-box">
+          <h4>🔥 缠（现行发作）</h4>
+          <p>浮在意识表面、正在发作的怒气——脸红脖子粗、有温度、有心跳。<strong>在觉位看见它，它就只是缠，烧完即散。</strong></p>
+        </div>
+        <div class="mini-box">
+          <h4>🌑 随眠（潜伏种子）</h4>
+          <p>没被看清、往下沉入藏识底层的种子。<strong>在不觉位压下去，就变成随眠</strong>——像地下煤矿，越压越厚，不挑事情大小。</p>
+        </div>
+        <div class="mini-box">
+          <h4>🪨 粗重（僵硬气场）</h4>
+          <p>论典称随眠为“粗重”（沉重、粗糙、不柔软）。有些人靠近让人觉得“空气紧”，不是脾气，是背着太多未消融的旧火。</p>
+        </div>
+      </div>
+
+      <div class="motto">觉察不是文艺词，觉察是那道闸门：闸门开着，火烧完就散；闸门关着，火就往地下走，变成煤。</div>
+    </section>
+
+    <!-- Section 3: 3 Modes (Psychology vs Dharma) -->
+    <section class="card" id="s3">
+      <div class="sec-head">
+        <div class="sec-num">3</div>
+        <h2>现代心理学两大误区：压抑、宣泄，为何都输给了“消融”？</h2>
+      </div>
+      <img class="sec-img" src="images/04-three-modes.jpg" alt="三联画：左为紧锁的高压锅压抑，中为失控炸裂的宣泄，右为化紫烟为金光的莲灯消融" />
+      <p>点击下方按钮，切换对比三种处理愤怒的方式（结合俄亥俄州立大学<strong>布什曼教授</strong>沙袋实验、40 年综合分析与神经影像研究）：</p>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" onclick="setThreeMode(this, 'suppress')">🔒 道德压抑（内燃外冷）</button>
+        <button class="mode-btn" onclick="setThreeMode(this, 'vent')">💥 痛快宣泄（打沙袋/发火）</button>
+        <button class="mode-btn" onclick="setThreeMode(this, 'dissolve')">🪷 如实消融（止观照见）</button>
+      </div>
+      <div class="mode-panel" id="threePanel">
+        <strong>道德压抑：前额叶死死按住锅盖，杏仁核在下面持续报警</strong>
+        <ul>
+          <li>能量守恒在心念同样成立：没消融的怒火不会消失，而是转成<strong>颈肩长年僵硬、深夜胃痛、交感神经亢奋</strong>。</li>
+          <li>长期“内燃外冷”会直接损伤免疫系统，增加心脏病与中风风险。</li>
+          <li>按一天两天没事，按二十年，那只按盖子的手会废、那口锅会烂。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 4: Five Hindrances & Metta -->
+    <section class="card" id="s4">
+      <div class="sec-head">
+        <div class="sec-num">4</div>
+        <h2>五盖与食经：瞋恚是一块布，慈心是融化边缘的光</h2>
+      </div>
+      <img class="sec-img" src="images/05-lamp-five.jpg" alt="五只光蝶揭开盖住紫晶莲花金灯的深紫丝绸帷幕" />
+      <p>《增壹阿含经》把<strong>五盖</strong>（贪欲盖、瞋恚盖、睡眠盖、掉悔盖、疑盖）归为“不善聚”。“盖”字极准——它不是往你心里加脏东西，而是<strong>像一块布盖住你本来就亮着的那盏灯</strong>。人在盛怒中做傻事，不是变笨了，是光被盖住了。</p>
+      <p>《杂阿含经·食经》讲每一盖都有养料：瞋恚盖的养料就是<strong>非理作意</strong>（不断在脑内给对方编动机、添柴）。撤掉柴火——“我看见我正在给他编动机，我不编了”——火就会按 90 秒的寿命自己烧完。</p>
+
+      <h3>💛 最朴素也最有效的三念「慈心思维」</h3>
+      <div class="grid-3">
+        <div class="mini-box"><h4>① 共同无常</h4><p>想起他也会老、也会病、也会死。</p></div>
+        <div class="mini-box"><h4>② 看见他的火</h4><p>他此刻的暴躁，正说明他心里的那口火比你更大。</p></div>
+        <div class="mini-box"><h4>③ 想起自己</h4><p>想起自己也曾在一个失控的时刻，做过让别人难受的事。</p></div>
+      </div>
+      <p><strong>特别提醒</strong>：慈心不是自我欺骗，不是骗自己“他其实是个好人”。事情该处理仍处理，该说清仍说清，该远离仍远离——慈心只是让心里的那块硬冰软下来。</p>
+    </section>
+
+    <!-- Section 5: Five Steps Accordion -->
+    <section class="card" id="s5">
+      <div class="sec-head">
+        <div class="sec-num">5</div>
+        <h2>阿含「如实知」五步解剖法：集・味・患・灭・离</h2>
+      </div>
+      <p>不搏斗、不逃跑、不否认，只做一件事：<strong>如实知</strong>。点击展开每一层解剖步骤：</p>
+
+      <details class="acc-item" open>
+        <summary><span>① 如实知其「集」（起源与临时聚合）</span><span>点击展开/收起</span></summary>
+        <div class="acc-body">拆掉“<strong>我在生气</strong>”的实体错觉。愤怒不是一个坚固的“我”发出的东西，而是<strong>感官接触不可意境 + 生理苦受 + 非理作意</strong>凑起来的临时组合。有耳、有那句话、有听懂那句话的识、有身体的收缩、有心加上的解读——少一样它都出不来。看见这点，它脚下的地就软了。</div>
+      </details>
+
+      <details class="acc-item">
+        <summary><span>② 如实知其「味」（诚实看见愤怒给你的暗爽甜头）</span><span>最难一步</span></summary>
+        <div class="acc-body">如果反刍纯粹是痛苦，你早就停了。它停不下来是因为<strong>它在偷偷发糖</strong>：① “我是对的、他是错的”<strong>道德优越感</strong>；② “如果当时我怎样局面就在我手里”<strong>主宰欲</strong>；③ “被亏欠者”的<strong>正义高地身份感</strong>。看清这颗糖，反刍的动力当场掉一大半。</div>
+      </details>
+
+      <details class="acc-item">
+        <summary><span>③ 如实知其「患」（《佛遗教经》与阿耆达王公案）</span><span>警惕代价</span></summary>
+        <div class="acc-body">《佛遗教经》警示：<strong>“瞋恚之害，能破诸善法，坏好名闻，今世后世人不喜见。”</strong><br /><br /><strong>公案：阿耆达王</strong>——一生广立佛塔、兴建寺庙，功德殊胜本应生天；临终时侍者扇扇子赶苍蝇不小心打到他脸，他生起<strong>一念大瞋恚心</strong>当下气绝，一生福德竟没能托住，直接堕入畜生道成为大蟒蛇。提醒我们：<strong>平时把它当情绪，其实它是业。</strong></div>
+      </details>
+
+      <details class="acc-item">
+        <summary><span>④ 如实知其「灭」（亲眼见证它如泡影散去）</span><span>建立底气</span></summary>
+        <div class="acc-body">当你撤回非理作意的养料，瞋恚会自然失去支撑，<strong>如水上泡影般灭尽</strong>。不需要你动手推它，它自己会散。只要亲眼看过一次它自己散掉，从此在愤怒里你就有了底气——不必害怕它，也不必急着赶走它。</div>
+      </details>
+
+      <details class="acc-item">
+        <summary><span>⑤ 如实知其「离」（从“被骑着”到“看着它”）</span><span>修行起点</span></summary>
+        <div class="acc-body">以前你是<strong>被它骑着</strong>，现在你是<strong>看着它</strong>，中间隔出了一条清清楚楚的界线——那条界线，就是修行真正开始的地方。（<em>提醒：初期多半是气过之后才想起来，非常正常，别因此自责，那只是又一支箭。</em>）</div>
+      </details>
+    </section>
+
+    <!-- Section 6: Non-acceptance & Stick Metaphor -->
+    <section class="card" id="s6">
+      <div class="sec-head">
+        <div class="sec-num">6</div>
+        <h2>婆罗门骂佛公案：“我悉不纳，还归汝身”与棍杖之喻</h2>
+      </div>
+      <blockquote class="sutra-quote">
+        “婆罗门！若人骂时，其还骂者，若瞋还瞋、若打还打、若触还触，是名还受。我不还骂、不瞋不打不触，是不还受。<strong>我悉不纳，如自骂詈，还归汝身。</strong>”
+        <cite>—— 《杂阿含经》婆罗门骂佛公案</cite>
+      </blockquote>
+      <div class="grid-2">
+        <div class="mini-box">
+          <h4>“原谅” vs “不接受”</h4>
+          <p><strong>原谅</strong>＝先收下那份恶意的礼物，再费尽气力去处理它。<br /><strong>不接受</strong>＝骂声只是空气震动，它变成伤害需要一道“接受”的手续；你不接，它从头到尾没进过你的门，百分之百留在造业者自己身上。</p>
+        </div>
+        <div class="mini-box">
+          <h4>“不受” ≠ 软弱不作为</h4>
+          <p>你可以一点不接受对方恶意，同时把事情处理得极其清楚：该讲道理讲道理、该走程序走程序、该断关系断关系。差别在于你是被<strong>瞋心</strong>驱动，还是被<strong>智慧</strong>驱动。</p>
+        </div>
+      </div>
+
+      <blockquote class="sutra-quote">
+        “棍杖所伤人，不应瞋使者；杖复瞋使故，理应憎其瞋。”
+        <cite>—— 论典转瞋为悲喻：拿棍子打你的人，自己也是被无明烦恼握着的工具。真正的凶手是躲在他背后的「瞋」。</cite>
+      </blockquote>
+    </section>
+
+    <!-- Section 7: 90s Timer & Practice -->
+    <section class="card" id="s7">
+      <div class="sec-head">
+        <div class="sec-num">7</div>
+        <h2>90 秒身体实操协议（神经解剖学家泰勒博士）</h2>
+      </div>
+      <img class="sec-img" src="images/06-breath-90s.jpg" alt="静坐者四周泛起金色呼吸波纹，外部赤红火花被温柔弹开散去" />
+      <p>真正被激怒的那一刻，人的智力会掉线。所以需要一个<strong>不依赖智慧、不依赖修养、纯靠身体</strong>就能执行的动作：任何情绪从杏仁核拉响警报到激素分解完毕，<strong>不超过 90 秒</strong>。</p>
+
+      <div class="timer-card">
+        <div style="font-weight:800;color:var(--gold);margin-bottom:4px;">交互工具：90 秒「4 吸 / 6 长呼」熄火倒计时</div>
+        <div class="breath-ring" id="breathRing">
+          <div>
+            <div class="timer-sec" id="timerSec">90</div>
+            <div class="timer-phase" id="timerPhase">点击开始</div>
+          </div>
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);max-width:540px;margin:0 auto;">吸气自然即可（4 秒），重点把<strong>呼气拉长</strong>（6 秒）——直接激活副交感神经，是最短路径的物理降温。</p>
+        <div class="timer-controls">
+          <button class="btn btn-primary" onclick="startBreathTimer()">▶ 开始 90 秒</button>
+          <button class="btn btn-ghost" onclick="resetBreathTimer()">↺ 重置</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="mini-box"><h4>① 看秒针等 90 秒</h4><p>情绪的化学部分有保质期，它本来就要死；别在它临死前给它续命。</p></div>
+        <div class="mini-box"><h4>② 拉长呼气</h4><p>发怒时呼吸变浅变快；只把出气拉长一点、再长一点，强行退出备战状态。</p></div>
+        <div class="mini-box"><h4>③ 90 秒内零决定</h4><p>不回消息、不打电话、不签字、不说已经到嘴边那句话（前额叶正被淹没）。</p></div>
+      </div>
+
+      <h3>📌 临别三句话</h3>
+      <div class="motto">
+        1. <strong>允许它来</strong>：你痛是因为你还活着，不要因为生起瞋心就自责（那只是又一支箭）。<br />
+        2. <strong>不要留它过夜</strong>：今天的火，今天烧完，找个安静时刻看穿它、让它退潮。<br />
+        3. <strong>绝不接受那份礼物</strong>：别人送来的羞辱与恶意，你不纳，它就还归他身——<strong>你的心，不该做别人的垃圾场。</strong>
+      </div>
+    </section>
+
+    <!-- Checklist -->
+    <section class="card" id="actions">
+      <div class="sec-head"><div class="sec-num">✓</div><h2>今日“不留怒火过夜”打卡清单（可勾选保存）</h2></div>
+      <div class="checklist" id="checklist">
+        <label class="chk-item"><input type="checkbox" data-k="s1" /><span>察觉自己是否正在补“第二支箭”——同一件事想到第 5 遍还没停时，立刻喊停。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="s2" /><span>情绪上涌时，启动 90 秒倒计时：拉长呼气、不回消息、不作任何决定。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="s3" /><span>问自己一句：“这股火给我的甜头（优越感/主宰欲）是什么？”看穿它就松一半。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="s4" /><span>睡前清盘：今天的火今天烧完，不带着“随眠种子”入睡。</span></label>
+        <label class="chk-item"><input type="checkbox" data-k="s5" /><span>遇到恶意挑衅时默念：“我不接受（我悉不纳），你的心归你，我的心归我。”</span></label>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section class="card" id="quiz">
+      <div class="sec-head"><div class="sec-num">?</div><h2>5 题深度自测：检验你是否真正掌握了《杂阿含经》心法</h2></div>
+
+      <div class="quiz-q" data-ans="1">
+        <h4>1. 《杂阿含经》说凡夫与圣弟子在面对苦受时，真正的差别在哪里？</h4>
+        <button class="quiz-opt" onclick="ansQuiz(this,0,'错哦，佛陀明确说多闻圣弟子也会生苦受、乐受、不苦不乐受。')">A. 圣弟子完全没有生理痛觉和苦受</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,1,'正确！差别不在第一支箭（身受），而在第二支箭（心受/非理作意）。')">B. 凡夫中双矢（身受+心受），圣弟子只中一矢（身受不生心受）</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,2,'闭眼堵耳正是佛陀呵斥的外道愚痴修法。')">C. 圣弟子把眼睛闭上、耳朵堵住隔绝外境</button>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div class="quiz-q" data-ans="2">
+        <h4>2. 用什么标准判断自己是在“理性分析”还是在“反刍（第二支箭）”？</h4>
+        <button class="quiz-opt" onclick="ansQuiz(this,0,'情绪强度不是唯一标准，反刍常伪装成很冷静的分析。')">A. 看心跳有没有超过 120</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,1,'不一定，有时想得越“有道理”反而陷得越深。')">B. 看自己是不是在总结教训</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,2,'精准！真分析得出结论就停；反刍到结论会自动倒带重播。')">C. 真分析得出结论就停下来；反刍会不断倒带重播（想第 5 遍还没停）</button>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div class="quiz-q" data-ans="0">
+        <h4>3. 根据布什曼教授的沙袋实验与 40 年综合分析，哪种做法真正有效降低愤怒？</h4>
+        <button class="quiz-opt" onclick="ansQuiz(this,0,'完全正确！与佛陀2500年前的止观次第完全一致。')">A. 降低唤起度的活动（深呼吸、拉长呼气、静坐观察）</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,1,'宣泄反而会延长化学风暴、给随眠反复浇水。')">B. 看着讨厌者的照片痛打沙袋发泄</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,2,'剧烈慢跑推高心率血压，同样可能适得其反。')">C. 气头上立刻去高速冲刺慢跑</button>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div class="quiz-q" data-ans="1">
+        <h4>4. “如实知其味”指的是什么？</h4>
+        <button class="quiz-opt" onclick="ansQuiz(this,0,'那是“知其患”。')">A. 记住愤怒会毁掉善法与好名闻</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,1,'答对了！看见这颗暗糖，反刍的动力就会掉一大半。')">B. 诚实看见愤怒偷偷给你的甜头（道德优越感、主宰欲、被亏欠者身份感）</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,2,'那是“知其集”。')">C. 拆解愤怒由哪些临时条件聚集而成</button>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div class="quiz-q" data-ans="2">
+        <h4>5. 佛陀在婆罗门骂佛公案中说“我悉不纳”，它与“原谅”的区别是什么？</h4>
+        <button class="quiz-opt" onclick="ansQuiz(this,0,'“不受”不等于软弱，该处理的事一样会清楚处理。')">A. 意思是假装没听见、任人欺负</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,1,'两者差别极大，决定余生质量。')">B. 两者意思完全相同</button>
+        <button class="quiz-opt" onclick="ansQuiz(this,2,'太精辟了！你不接，这份恶意就从头到尾没进过你的门。')">C. 原谅是先收下再费力处理；不接受是从头到尾不收下，恶业还归造业者自身</button>
+        <div class="quiz-fb"></div>
+      </div>
+    </section>
+
+    <!-- Transcript -->
+    <section id="transcript">
+      <details class="transcript">
+        <summary>
+          <span>📜 完整校对版逐字原稿（54 分 43 秒 · 点击展开 / 关键词搜索）</span>
+          <span style="font-size:0.8rem;opacity:0.88;">共 <span id="totalSegs">—</span> 段</span>
+        </summary>
+        <div class="transcript-tools">
+          <input type="text" id="searchInput" placeholder="搜索关键词，如：两支箭、随眠、布什曼、阿耆达王、90秒、我悉不纳..." oninput="filterTranscript()" />
+          <span class="transcript-stats" id="matchStats"></span>
+          <button class="copy-btn" onclick="copyAllTranscript(this)">复制全文</button>
+        </div>
+        <div class="transcript-body" id="transcriptBody"></div>
+      </details>
+    </section>
+
+    <footer>
+      <p>制作于 2027-01-02 · 收录于 <a href="https://lonsig84.github.io/2027/video-notes/2027-01-02-samyukta-agama-anger/">lonsig84/2027</a> · 原视频：<a href="https://www.facebook.com/share/v/1Eq3mztzDu/" target="_blank" rel="noopener">福願（Facebook）</a></p>
+    </footer>
+  </main>
+
+  <button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</button>
+
+  <script src="transcript.js"></script>
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      document.getElementById('progressBar').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100 + '%';
+    });
+
+    function copyText(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).innerText).then(() => {
+        const old = btn.innerText; btn.innerText = '已复制 ✓';
+        setTimeout(() => btn.innerText = old, 1600);
+      });
+    }
+
+    // 3-Mode switcher
+    const modeContent = {
+      suppress: `<strong>道德压抑：前额叶死死按住锅盖，杏仁核在下面持续报警</strong><ul>
+        <li>能量守恒在心念同样成立：没消融的怒火不会消失，而是转成<strong>颈肩长年僵硬、深夜胃痛、交感神经亢奋</strong>。</li>
+        <li>长期“内燃外冷”会直接损伤免疫系统，增加心脏病与中风风险。</li>
+        <li>按一天两天没事，按二十年，那只按盖子的手会废、那口锅会烂。</li></ul>`,
+      vent: `<strong>痛快宣泄：以为在排高压锅蒸汽，其实是在给随眠浇水</strong><ul>
+        <li>俄亥俄州立大学<strong>布什曼教授</strong>沙袋实验 + 40 年综合分析：<strong>没有任何可靠科学证据支持宣泄理论</strong>。</li>
+        <li>发泄一次，大脑里“怒火→反击”的神经通路就便宜一分；练一百次就成了高速公路。</li>
+        <li>甚至剧烈慢跑也会因推高心率、血压与激素浓度而延长这场化学风暴。</li></ul>`,
+      dissolve: `<strong>如实消融：与佛陀 2500 年前“止观次第”高度一致</strong><ul>
+        <li><strong>压抑</strong>＝“我不承认我在生气”（对抗、耗力、强力反弹）。</li>
+        <li><strong>消融</strong>＝“我知道我在生气，我看着它”（照见、不移开眼睛、几乎不花力气）。</li>
+        <li>先通过降低唤起度（深呼吸/静坐）让身心沉下来，再用如实知看清并让它自然退潮。</li></ul>`
+    };
+    function setThreeMode(btn, key) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('threePanel').innerHTML = modeContent[key];
+    }
+
+    // 90s Breath Timer
+    let timerId = null, remain = 90, cycle = 0;
+    function startBreathTimer() {
+      if (timerId) return;
+      const ring = document.getElementById('breathRing');
+      const secEl = document.getElementById('timerSec');
+      const phaseEl = document.getElementById('timerPhase');
+      const tick = () => {
+        if (remain <= 0) {
+          clearInterval(timerId); timerId = null;
+          ring.className = 'breath-ring';
+          secEl.innerText = '0';
+          phaseEl.innerText = '已退潮 ✓';
+          return;
+        }
+        const p = cycle % 10;
+        if (p < 4) {
+          ring.className = 'breath-ring inhale';
+          phaseEl.innerText = `自然吸气 ${p + 1}/4`;
+        } else {
+          ring.className = 'breath-ring exhale';
+          phaseEl.innerText = `拉长呼气 ${p - 3}/6`;
+        }
+        secEl.innerText = remain;
+        remain--; cycle++;
+      };
+      tick();
+      timerId = setInterval(tick, 1000);
+    }
+    function resetBreathTimer() {
+      clearInterval(timerId); timerId = null; remain = 90; cycle = 0;
+      document.getElementById('breathRing').className = 'breath-ring';
+      document.getElementById('timerSec').innerText = '90';
+      document.getElementById('timerPhase').innerText = '点击开始';
+    }
+
+    // Checklist persistence
+    document.querySelectorAll('#checklist input').forEach(cb => {
+      const k = 'samyukta_' + cb.dataset.k;
+      if (localStorage.getItem(k) === '1') {
+        cb.checked = true; cb.closest('.chk-item').classList.add('done');
+      }
+      cb.addEventListener('change', () => {
+        localStorage.setItem(k, cb.checked ? '1' : '0');
+        cb.closest('.chk-item').classList.toggle('done', cb.checked);
+      });
+    });
+
+    // Quiz
+    function ansQuiz(btn, idx, msg) {
+      const box = btn.closest('.quiz-q');
+      const ans = Number(box.dataset.ans);
+      box.querySelectorAll('.quiz-opt').forEach((b, i) => {
+        b.classList.remove('correct', 'wrong');
+        if (i === ans) b.classList.add('correct');
+        else if (i === idx && idx !== ans) b.classList.add('wrong');
+      });
+      const fb = box.querySelector('.quiz-fb');
+      fb.innerText = msg; fb.style.display = 'block';
+    }
+
+    // Transcript renderer
+    const tData = window.TRANSCRIPT_DATA || [];
+    document.getElementById('totalSegs').innerText = tData.length;
+    function renderTranscript(kw = '') {
+      const box = document.getElementById('transcriptBody');
+      const stats = document.getElementById('matchStats');
+      const q = kw.trim();
+      const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = q ? new RegExp(`(${esc})`, 'gi') : null;
+      const list = q ? tData.filter(([, txt]) => txt.toLowerCase().includes(q.toLowerCase())) : tData;
+      stats.innerText = q ? `匹配 ${list.length} / ${tData.length} 段` : `共 ${tData.length} 段`;
+      const show = q ? list : list.slice(0, 260);
+      let html = show.map(([t, txt]) => {
+        const shown = re ? txt.replace(re, '<mark>$1</mark>') : txt;
+        return `<div class="t-line"><span class="t-time">${t}</span>${shown}</div>`;
+      }).join('');
+      if (!q && list.length > 260) {
+        html += `<p style="color:#d2bce6;margin-top:12px;">已默认展示前 260 段以保证流畅度；<a href="#" onclick="showAllTranscript(event)" style="color:#ffd86b;">点击加载全部 ${list.length} 段</a> 或直接搜索关键词。</p>`;
+      }
+      box.innerHTML = html || '<p style="color:#d2bce6;">未匹配到相关句子。</p>';
+    }
+    function showAllTranscript(e) {
+      e.preventDefault();
+      document.getElementById('transcriptBody').innerHTML = tData.map(([t, txt]) =>
+        `<div class="t-line"><span class="t-time">${t}</span>${txt}</div>`).join('');
+    }
+    function filterTranscript() { renderTranscript(document.getElementById('searchInput').value); }
+    function copyAllTranscript(btn) {
+      const full = tData.map(([t, txt]) => `[${t}] ${txt}`).join('\n');
+      navigator.clipboard.writeText(full).then(() => {
+        const old = btn.innerText; btn.innerText = '已复制全文 ✓';
+        setTimeout(() => btn.innerText = old, 1600);
+      });
+    }
+    renderTranscript();
+  </script>
+</body>
+</html>
